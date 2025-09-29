@@ -16,7 +16,6 @@ class SettingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AppProvider>(
       builder: (context, appProvider, child) {
-        final isArabic = appProvider.locale?.languageCode == 'ar';
         return Scaffold(
           appBar: AppBar(
             leadingWidth: Constants.horizontalPadding,
@@ -102,88 +101,90 @@ class SettingScreen extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Column(
-          children: [
-            Row(
+      builder:
+          (context) => AlertDialog(
+            title: Column(
               children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  margin: EdgeInsets.only(bottom: 15),
-                  child: InkWell(
-                    onTap: () {
-                      context.navigator.pop(context);
-                    },
-                    borderRadius: BorderRadius.circular(50),
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50),
-                          color: ColorRes.red,
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.close,
-                            color: ColorRes.white,
-                            size: 15,
+                Row(
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      margin: EdgeInsets.only(bottom: 15),
+                      child: InkWell(
+                        onTap: () {
+                          context.navigator.pop(context);
+                        },
+                        borderRadius: BorderRadius.circular(50),
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: ColorRes.red,
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.close,
+                                color: ColorRes.white,
+                                size: 15,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    Spacer(),
+                  ],
                 ),
-                Spacer(),
+                Text(
+                  context.l10n?.logoutSpace ?? "",
+                  style: styleW700S24,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
-            Text(
-              context.l10n?.logoutSpace ?? "",
-              style: styleW700S24,
-              textAlign: TextAlign.center,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n?.areYouSureWantToLogOut ?? "",
+                  style: styleW400S16.copyWith(color: ColorRes.grey6),
+                  textAlign: TextAlign.center,
+                ),
+                if (provider.loader) ...[
+                  15.ph.spaceVertical,
+                  CircularProgressIndicator(),
+                  15.ph.spaceVertical,
+                ],
+              ],
             ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              context.l10n?.areYouSureWantToLogOut ?? "",
-              style: styleW400S16.copyWith(color: ColorRes.grey6),
-              textAlign: TextAlign.center,
-            ),
-            if (provider.loader) ...[
-              15.ph.spaceVertical,
-              CircularProgressIndicator(),
-              15.ph.spaceVertical,
+            actions: [
+              Center(
+                child: Consumer<SettingProvider>(
+                  builder: (context, provider, child) {
+                    return Container(
+                      width: 225.pw,
+                      padding: EdgeInsets.only(top: 15.ph),
+                      child: SubmitButton(
+                        height: 45.ph,
+                        loading: provider.loader,
+                        title: context.l10n?.logout ?? "2",
+                        raduis: 15,
+                        onTap:
+                            provider.loader
+                                ? null
+                                : () async {
+                                  await provider.logoutTap(context);
+                                },
+                        style: styleW600S12.copyWith(color: ColorRes.white),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
-          ],
-        ),
-        actions: [
-          Center(
-            child: Consumer<SettingProvider>(
-              builder: (context, provider, child) {
-                return Container(
-                  width: 225.pw,
-                  padding: EdgeInsets.only(top: 15.ph),
-                  child: SubmitButton(
-                    height: 45.ph,
-                    loading: provider.loader,
-                    title: context.l10n?.logout ?? "2",
-                    raduis: 15,
-                    onTap: provider.loader
-                        ? null
-                        : () async {
-                      await provider.logoutTap(context);
-                    },
-                    style: styleW600S12.copyWith(color: ColorRes.white),
-                  ),
-                );
-              },
-            ),
           ),
-        ],
-      ),
     );
   }
 
@@ -219,12 +220,18 @@ class SettingScreen extends StatelessWidget {
                   if (isLanguage!)
                     Flexible(
                       child: Padding(
-                        padding: EdgeInsets.only(left: 25.pw), // Increased space for better separation
+                        padding: EdgeInsets.only(left: 25.pw),
+                        // Increased space for better separation
                         child: Text(
                           appProvider?.isArabic ?? false
                               ? "اللغة الحالية (${appProvider?.getLanguageName(appProvider.locale?.languageCode ?? 'en')})"
-                              : appProvider?.getLanguageName(appProvider.locale?.languageCode ?? 'en') ?? "English",
-                          style: styleW500S14.copyWith(color: ColorRes.primaryColor),
+                              : appProvider?.getLanguageName(
+                                    appProvider.locale?.languageCode ?? 'en',
+                                  ) ??
+                                  "English",
+                          style: styleW500S14.copyWith(
+                            color: ColorRes.primaryColor,
+                          ),
                           overflow: TextOverflow.ellipsis, // Handles long text
                         ),
                       ),

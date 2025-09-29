@@ -154,21 +154,34 @@ class PostAPI {
   }
 
   ///Get Post By USer
+  /// Get Post By User
   static Future<AppResponse2<PostModel>?> getPostByUserAPI({
     int page = 1,
     int pageSize = 10,
     String? userId,
   }) async {
     String token = PrefService.getString(PrefKeys.token);
-    print("userId======== ${userId}");
+    print("userId======== $userId");
+
     try {
+      // Remove quotes if token has them
       if (token.startsWith('"') && token.endsWith('"')) {
         token = token.substring(1, token.length - 1);
       }
+
       final headers = {"token": token};
+
+      // Build query params for pagination
+      final queryParams = {
+        "page": page,
+        "page_size": pageSize,
+        "user_id": userId,
+        "current_user_id": userData?.id,
+      };
+
       final response = await ApiService.getApi(
-        url:
-            '${EndPoints.getUserProfileWithPosts}$userId&currentUserId=${userData?.id}',
+        url: EndPoints.getUserProfileWithPosts,
+        queryParams: queryParams, // <- pass query params
         header: headers,
       );
 
@@ -198,6 +211,51 @@ class PostAPI {
       return null;
     }
   }
+
+  // static Future<AppResponse2<PostModel>?> getPostByUserAPI({
+  //   int page = 1,
+  //   int pageSize = 10,
+  //   String? userId,
+  // }) async {
+  //   String token = PrefService.getString(PrefKeys.token);
+  //   print("userId======== ${userId}");
+  //   try {
+  //     if (token.startsWith('"') && token.endsWith('"')) {
+  //       token = token.substring(1, token.length - 1);
+  //     }
+  //     final headers = {"token": token};
+  //     final response = await ApiService.getApi(
+  //       url:
+  //           '${EndPoints.getUserProfileWithPosts}$userId&currentUserId=${userData?.id}',
+  //       header: headers,
+  //     );
+  //
+  //     if (response == null) {
+  //       showCatchToast('No response from server', null);
+  //       return null;
+  //     }
+  //
+  //     print("API GET BY USER POST ${response.body}");
+  //
+  //     final model = appResponseFromJson2<PostModel>(
+  //       response.body,
+  //       converter:
+  //           (dynamic data) => PostModel.fromJson(data as Map<String, dynamic>),
+  //       dataKey: 'posts',
+  //     );
+  //
+  //     if (model.isSuccess) {
+  //       // showSuccessToast(model.message ?? "Posts fetched successfully");
+  //       return model;
+  //     } else {
+  //       showCatchToast(model.message ?? "Failed to fetch posts", null);
+  //       return null;
+  //     }
+  //   } catch (exception, stack) {
+  //     showCatchToast(exception, stack);
+  //     return null;
+  //   }
+  // }
 
   ///Update Rate API
   static Future<bool> updateRatePostAPI({

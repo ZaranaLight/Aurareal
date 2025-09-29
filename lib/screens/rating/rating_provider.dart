@@ -404,22 +404,6 @@ class RatingProvider extends ChangeNotifier {
   //   }
   // }
 
-  /// Create a simple fallback image if app logo fails to load
-  Future<ui.Image> _createFallbackImage() async {
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    final paint =
-        Paint()
-          ..color = ColorRes.primaryColor
-          ..style = PaintingStyle.fill;
-
-    canvas.drawCircle(Offset(25, 25), 25, paint);
-
-    final picture = recorder.endRecording();
-    return await picture.toImage(50, 50);
-  }
-
-
   ///on Marker Tapped
   Future<void> _onMarkerTapped(RatingProfileUserModel user) async {
     selectedPost = null;
@@ -519,6 +503,51 @@ class RatingProvider extends ChangeNotifier {
     }
     rateLoader = false;
     notifyListeners();
+  }
+
+  /// Update rating for selected user
+  Future<void> updateSelectedUserRating(
+    BuildContext context, {
+    required double newRating, // rating from 0.0 to 1.0
+  }) async {
+    if (selectedUser == null) return;
+
+    // Update locally first for instant UI feedback
+    selectedUser = selectedUser!.copyWith(
+      profile: Profile(ratingsAvg: selectedUser!.ratingsAverage),
+    );
+    print("selectedUser--2 ${selectedUser?.profile?.ratingsAvg}");
+    notifyListeners();
+
+    try {
+      rateLoader = true;
+      notifyListeners();
+
+      // Call API to save rating
+      final result = await RatingProfileAPIS.ratingProfileAPI(
+        raterId: userData!.id!,
+        newRating: newRating.toString(),
+      );
+
+      if (!result) {
+        // Revert rating if API fails
+        selectedUser = selectedUser!.copyWith(
+          profile: Profile(ratingsAvg: selectedUser!.ratingsAverage),
+        );
+
+        print("selectedUser-- ${selectedUser?.profile?.ratingsAvg}");
+        notifyListeners();
+        showCatchToast("Failed to update rating", null);
+      } else {
+        // Optionally, refresh markers or post
+        await _createMarkers();
+      }
+    } catch (e) {
+      showCatchToast("Error updating rating: $e", null);
+    } finally {
+      rateLoader = false;
+      notifyListeners();
+    }
   }
 
   ///New Profile Rating API

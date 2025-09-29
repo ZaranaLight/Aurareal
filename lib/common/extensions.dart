@@ -4,64 +4,49 @@ import 'package:path/path.dart' as path;
 
 // Corrected extension for your specific rating system
 extension RatingExtension on double {
-  /// Convert any rating format to star count for display
-  double toStarRating() {
-    // If rating is already in full stars (1-5)
-    if (this >= 1.0) {
-      return this.clamp(0.0, 5.0);
-    } else {
-      // If rating is in decimal format (0.2, 0.4, etc.), convert to stars
-      double totalStars = (this / 0.2);
-      return totalStars > 5.0 ? 5.0 : totalStars;
-    }
+  static const double _perStarRaw = 0.2; // 1 star = 0.2 internal
+
+  // --------------------------
+  // DIALOG STAR PICKER LOGIC
+  // --------------------------
+
+  /// Convert raw rating (0.2–1.0) → stars for dialog (1–5)
+  double toDialogStar() => (this / _perStarRaw).clamp(0.0, 5.0);
+
+  /// Convert dialog star rating (1–5) → raw value (0.2–1.0)
+  double toDialogRaw() => (this * _perStarRaw).clamp(0.0, 1.0);
+
+  // --------------------------
+  // LIST / UI DISPLAY LOGIC
+  // --------------------------
+
+  /// Convert internal raw rating to list display (0.01–0.10)
+  double toListDisplay() {
+    // Map 0.0–1.0 internal → 0.0–0.10 display
+    return (this / 10);
   }
 
-  /// Convert star rating (1-5) to raw decimal format for API
-  double toRawRating() {
-    switch (this.round()) {
-      case 5:
-        return 1.0;
-      case 4:
-        return 0.8;
-      case 3:
-        return 0.6;
-      case 2:
-        return 0.4;
-      case 1:
-        return 0.2;
-      default:
-        return 0.0;
-    }
-  }
+  /// Convert internal raw rating to star count for UI (1–5)
+  int toStarCount() => toDialogStar().round();
 
-  /// Add new rating to existing cumulative rating
-  double addRating(double newStarRating) {
-    double newRaw = newStarRating.toRawRating();
-    return this + newRaw;
-  }
+  /// Convert star count (1–5) → raw internal value
+  double fromStarCount(int stars) => (stars * _perStarRaw).clamp(0.0, 1.0);
 
-  /// Get display rating (like "1.60/10")
-  String getDisplayRating() {
-    return "${this.toStringAsFixed(2)}/10";
-  }
+  // --------------------------
+  // CUMULATIVE / AVERAGE LOGIC
+  // --------------------------
 
-  /// Get average star rating from cumulative rating
-  double getAverageStars(int totalRatings) {
+  /// Add new star rating (dialog) to current raw value
+  double addStarRating(double newStar) =>
+      (this + newStar.toDialogRaw()).clamp(0.0, double.infinity);
+
+  /// Average stars from cumulative raw rating
+  double averageStars(int totalRatings) {
     if (totalRatings == 0) return 0.0;
-    double totalStars = this / 0.2; // Convert cumulative rating to total stars
-    return (totalStars / totalRatings).clamp(0.0, 5.0);
-  }
-
-  /// Convert star rating to integer format for API
-  int toIntegerRating() {
-    return this.round().clamp(0, 5);
-  }
-
-  /// Get integer star count directly
-  int toStarCount() {
-    return toStarRating().round();
+    return (this / _perStarRaw / totalRatings).clamp(0.0, 5.0);
   }
 }
+
 
 // extension RatingExtension on double {
 //   /// Convert any rating format to star count for display

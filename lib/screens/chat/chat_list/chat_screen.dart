@@ -28,6 +28,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Consumer<ChatProvider>(
       builder: (context, chatProvider, child) {
         return Scaffold(
@@ -38,7 +39,16 @@ class _ChatScreenState extends State<ChatScreen> {
               const SizedBox(height: 40),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(top: 0, left: 20, bottom: 20),
+
+                padding: EdgeInsets.only(
+                  top: 20,
+                  left:
+                      isArabic
+                          ? Constants.horizontalPadding
+                          : Constants.horizontalPadding,
+                  right: isArabic ? Constants.horizontalPadding : 0,
+                  bottom: 10,
+                ),
                 color: Colors.white,
                 child: Text('Message', style: styleW700S22),
               ),
@@ -165,7 +175,6 @@ class _ChatScreenState extends State<ChatScreen> {
                         roomId: chatRoom.id ?? "",
                       );
                       return provider;
-
                     },
                     child: MessageScreen(chatUser: chatUser),
                   ),

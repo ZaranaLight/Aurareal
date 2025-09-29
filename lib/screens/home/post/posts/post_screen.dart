@@ -225,9 +225,7 @@ class HomeScreen extends StatelessWidget {
                                   },
                                   loading: provider.loader,
                                   onRatingSubmitted: (rate) {
-                                    print(
-                                      "isRated ---- ${provider.postListResponse[index].isRated}",
-                                    );
+                                    print("rater============ ${rate / 0.2}");
                                     if (!provider
                                         .postListResponse[index]
                                         .isRated!) {
@@ -235,18 +233,14 @@ class HomeScreen extends StatelessWidget {
                                         context,
                                         postId:
                                             provider.postListResponse[index].id,
-                                        rating: rate
-                                            .toStarRating()
-                                            .toStringAsFixed(0),
+                                        rating: (rate / 0.2).toStringAsFixed(0),
                                       );
                                     } else {
                                       provider.updateRatePostAPI(
                                         context,
                                         postId:
                                             provider.postListResponse[index].id,
-                                        rating: rate
-                                            .toStarRating()
-                                            .toStringAsFixed(0),
+                                        rating: (rate / 0.2).toStringAsFixed(0),
                                       );
                                     }
                                   },

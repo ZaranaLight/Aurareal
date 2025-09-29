@@ -770,10 +770,6 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
                             );
                           }
 
-                          // 🔹 Update local model immediately
-                          // user.profile?.ratingsAvg = selectedRating!;
-
-                          // 🔹 Notify provider to rebuild widgets
                           provider.notifyListeners();
                         },
                       ),

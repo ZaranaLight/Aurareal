@@ -1,23 +1,25 @@
 import 'package:aura_real/aura_real.dart';
 
 class StarRatingWidget extends StatefulWidget {
-  final double rating;
-  final double space;
+  final double rating; // 0.0 - 1.0
   final double size;
+  final double space;
   final Color? activeColor;
   final Color inactiveColor;
   final ValueChanged<double>? onRatingChanged;
-  final bool cumulative; // NEW: whether tapping adds to current rating
+  final bool cumulative;
+  final bool isRated;
 
   const StarRatingWidget({
     super.key,
     this.rating = 0.0,
-    this.size = 20.0,
-    this.space = 12.0,
+    this.size = 24.0,
+    this.space = 8.0,
     this.activeColor,
     this.inactiveColor = Colors.grey,
     this.onRatingChanged,
     this.cumulative = false,
+    this.isRated = false,
   });
 
   @override
@@ -27,69 +29,66 @@ class StarRatingWidget extends StatefulWidget {
 class _StarRatingWidgetState extends State<StarRatingWidget> {
   late double _rating;
 
+  static const double perStarValue = 0.2; // 1 star = 0.2
+  static const double maxRating = 1.0;
+
   @override
   void initState() {
     super.initState();
-    _rating = widget.rating;
-    _rating = widget.rating.clamp(0.0, 5.0); // Clamp to valid range 0-5
-    print("StarRatingWidget initState: rating = $_rating");
+    _rating = widget.rating.clamp(0.0, maxRating);
   }
 
   @override
   void didUpdateWidget(StarRatingWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // CRITICAL: Update local rating when widget rating changes
     if (oldWidget.rating != widget.rating) {
       setState(() {
-        _rating = widget.rating;
+        _rating = widget.rating.clamp(0.0, maxRating);
       });
-      print(
-        "StarRatingWidget didUpdateWidget: rating updated from ${oldWidget.rating} to ${widget.rating}",
-      );
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
+    // Convert internal rating (0-1) to star count 0-5
+    int fullStars = (_rating / perStarValue).floor();
+
     return Row(
-      spacing: widget.space,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
         String starIcon;
-        if (index < _rating.floor()) {
-          starIcon = AssetRes.starFillIcon; // full star
-        } else if (index < _rating) {
-          starIcon = AssetRes.halfStarIcon; // half star
+
+        if (index < fullStars) {
+          starIcon = AssetRes.starFillIcon;
         } else {
-          starIcon = AssetRes.starUnFillIcon; // empty star
+          starIcon = AssetRes.starUnFillIcon;
         }
 
-        Color starColor =
-            index < _rating
-                ? (widget.activeColor ?? Colors.amber)
-                : widget.inactiveColor;
+        return Padding(
+          padding: EdgeInsets.only(right: widget.space),
+          child: InkWell(
+            onTap: widget.onRatingChanged != null
+                ? () {
+              if (widget.isRated) {
+                showToast("Already rated");
+                return;
+              }
 
-        return InkWell(
-          onTap:
-              widget.onRatingChanged != null
-                  ? () {
-                    setState(() {
-                      double tappedStars = index + 1.0;
-                      if (widget.cumulative) {
-                        _rating = (_rating + tappedStars).clamp(0.0, 5.0);
-                      } else {
-                        _rating = tappedStars;
-                      }
-                    });
-                    widget.onRatingChanged!(_rating);
-                  }
-                  : null,
-          child: SvgAsset(
-            imagePath: starIcon,
-            width: widget.size,
-            height: widget.size,
-            color: starColor,
+              setState(() {
+                double tappedValue = (index + 1) * perStarValue;
+                _rating = widget.cumulative
+                    ? (_rating + tappedValue).clamp(0.0, maxRating)
+                    : tappedValue; // always full stars
+              });
+
+              widget.onRatingChanged!(_rating);
+            }
+                : null,
+            child: SvgAsset(
+              imagePath: starIcon,
+              width: widget.size,
+              height: widget.size,
+            ),
           ),
         );
       }),

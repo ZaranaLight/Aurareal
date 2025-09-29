@@ -80,7 +80,7 @@ class UserProfileRatingWidget extends StatelessWidget {
                             6.pw.spaceHorizontal,
                             StarRatingWidget(
                               rating:
-                                  (user?.ratingsAverage ?? 0.0).toStarRating(),
+                                  (user?.ratingsAverage ?? 0.0).toDialogRaw(),
                               size: 10,
                               space: 8,
                               activeColor: ColorRes.yellowColor,

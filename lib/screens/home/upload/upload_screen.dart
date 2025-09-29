@@ -611,25 +611,25 @@ class UploadScreen extends StatelessWidget {
                             },
                             onCommentSubmitted: (val) {},
                             onRatingSubmitted: (rate) {
-                              if (!provider
-                                  .postByUserResponse[index]
-                                  .isRated!) {
-                                provider.newRatePostAPI(
-                                  context,
-                                  postId: provider.postByUserResponse[index].id,
-                                  rating: rate.toStarRating().toStringAsFixed(
-                                    0,
-                                  ),
-                                );
-                              } else {
-                                provider.updateRatePostAPI(
-                                  context,
-                                  postId: provider.postByUserResponse[index].id,
-                                  rating: rate.toStarRating().toStringAsFixed(
-                                    0,
-                                  ),
-                                );
-                              }
+                              // if (!provider
+                              //     .postByUserResponse[index]
+                              //     .isRated!) {
+                              //   provider.newRatePostAPI(
+                              //     context,
+                              //     postId: provider.postByUserResponse[index].id,
+                              //     rating: rate.toStarRating().toStringAsFixed(
+                              //       0,
+                              //     ),
+                              //   );
+                              // } else {
+                              //   provider.updateRatePostAPI(
+                              //     context,
+                              //     postId: provider.postByUserResponse[index].id,
+                              //     rating: rate.toStarRating().toStringAsFixed(
+                              //       0,
+                              //     ),
+                              //   );
+                              // }
                             },
                             post: provider.postByUserResponse[index],
                             onTap: () {},

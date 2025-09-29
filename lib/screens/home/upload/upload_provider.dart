@@ -33,21 +33,26 @@ class UploadProvider extends ChangeNotifier {
   String? get error => _error;
 
   // List<PostModel>? get postByUserResponse => paginationModel?.list ?? [];
-  bool get hasMoreData => paginationModel?.hasMorePages ?? false;
+  // bool get hasMoreData => paginationModel?.hasMorePages ?? false;
+  bool hasMoreData = false;
 
-  /// Get All Post List API with pagination
+  // /// Get All Post List API with pagination
+  /// Get Post By User API with pagination
   Future<void> getPostByUserAPI({
     bool showLoader = false,
     bool resetData = false,
   }) async {
+    // Prevent multiple simultaneous API calls
     if (isApiCalling) return;
     isApiCalling = true;
 
+    // Show loader if requested
     if (showLoader) {
       loader = true;
       _safeNotifyListeners();
     }
 
+    // Reset data if requested
     if (resetData) {
       currentPage = 0;
       paginationModel = null;
@@ -60,40 +65,113 @@ class UploadProvider extends ChangeNotifier {
         pageSize: pageSize,
         userId: postUserId,
       );
-      if (kDebugMode) {
-        if (model?.profile != null) {
-          profileData = model?.profile;
-          isFollowing = profileData?.is_following ?? false;
-        }
+
+      // Update profile data if available
+      if (kDebugMode && model?.profile != null) {
+        profileData = model?.profile;
+        isFollowing = profileData?.is_following ?? false;
       }
+
       if (model != null) {
         if (resetData || paginationModel == null) {
           paginationModel = model.copyWith();
         } else {
-          final existingIds =
-              paginationModel?.list?.map((e) => e.id).toSet() ?? {};
-          final newItems =
-              (model.list ?? [])
-                  .where((e) => !existingIds.contains(e.id))
-                  .toList();
+          // Prevent duplicate posts
+          final existingIds = paginationModel?.list?.map((e) => e.id).toSet() ?? {};
+          final newItems = (model.list ?? [])
+              .where((e) => !existingIds.contains(e.id))
+              .toList();
 
           paginationModel = paginationModel?.copyWith(
             list: [...(paginationModel?.list ?? []), ...newItems],
           );
         }
+
+        // Update hasMoreData based on API response
+        hasMoreData =
+            (model.totalPages != null && (currentPage + 1) < model.totalPages!) ||
+                ((model.list?.length ?? 0) >= pageSize);
+
         currentPage++;
+
+        if (kDebugMode) {
+          print("Pagination posts count: ${paginationModel?.list?.length}");
+        }
       } else {
         _error = "Failed to fetch posts";
+        hasMoreData = false;
       }
-      await Future.delayed(1.seconds);
+
+      await Future.delayed(const Duration(seconds: 1)); // optional delay
     } catch (e) {
       _error = e.toString();
+      hasMoreData = false;
+      if (showLoader) showCatchToast(_error, null);
     } finally {
       loader = false;
       isApiCalling = false;
       _safeNotifyListeners();
     }
   }
+
+  // Future<void> getPostByUserAPI({
+  //   bool showLoader = false,
+  //   bool resetData = false,
+  // }) async {
+  //   if (isApiCalling) return;
+  //   isApiCalling = true;
+  //
+  //   if (showLoader) {
+  //     loader = true;
+  //     _safeNotifyListeners();
+  //   }
+  //
+  //   if (resetData) {
+  //     currentPage = 0;
+  //     paginationModel = null;
+  //     posts.clear();
+  //   }
+  //
+  //   try {
+  //     final model = await PostAPI.getPostByUserAPI(
+  //       page: currentPage + 1, // API expects 1-based indexing
+  //       pageSize: pageSize,
+  //       userId: postUserId,
+  //     );
+  //     if (kDebugMode) {
+  //       if (model?.profile != null) {
+  //         profileData = model?.profile;
+  //         isFollowing = profileData?.is_following ?? false;
+  //       }
+  //     }
+  //     if (model != null) {
+  //       if (resetData || paginationModel == null) {
+  //         paginationModel = model.copyWith();
+  //       } else {
+  //         final existingIds =
+  //             paginationModel?.list?.map((e) => e.id).toSet() ?? {};
+  //         final newItems =
+  //             (model.list ?? [])
+  //                 .where((e) => !existingIds.contains(e.id))
+  //                 .toList();
+  //
+  //         paginationModel = paginationModel?.copyWith(
+  //           list: [...(paginationModel?.list ?? []), ...newItems],
+  //         );
+  //       }
+  //       currentPage++;
+  //     } else {
+  //       _error = "Failed to fetch posts";
+  //     }
+  //     await Future.delayed(1.seconds);
+  //   } catch (e) {
+  //     _error = e.toString();
+  //   } finally {
+  //     loader = false;
+  //     isApiCalling = false;
+  //     _safeNotifyListeners();
+  //   }
+  // }
 
   ///userid ===> je person ni profile hoy te id
   /// followUserId ===> login person ni userid
