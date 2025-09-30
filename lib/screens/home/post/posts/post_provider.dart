@@ -226,7 +226,7 @@ class PostsProvider extends ChangeNotifier {
         final currentPost = paginationModel!.list![postIndex];
 
         final updatedPost = currentPost.copyWith(
-          postRating: (currentPost.postRating ?? 0.0) + ratingValue,
+          // postRating: (currentPost.postRating ?? 0.0) + ratingValue,
           // ✅ cumulative
           isRated: true, // optional: track per user only
         );
@@ -460,10 +460,10 @@ class PostsProvider extends ChangeNotifier {
       );
 
       if (!result) {
-        _updatePostRatingLocally(postId, originalRating.toString());
+        // _updatePostRatingLocally(postId, originalRating.toString());
       }
     } catch (e) {
-      _updatePostRatingLocally(postId, originalRating.toString());
+      // _updatePostRatingLocally(postId, originalRating.toString());
       showCatchToast("Error adding rating: ${e.toString()}", null);
     } finally {
       rateLoader = false;

@@ -53,11 +53,6 @@ class AddPostProvider extends ChangeNotifier {
   bool canPublish() {
     final isTextValid = textController.text.trim().isNotEmpty;
     final hasMedia = selectedMedia != null;
-    print("textController.text====== ${textController.text}");
-    print("selectedMedia ====== $selectedMedia");
-    print(
-      "canPublish result ====== $isTextValid && $hasMedia = ${isTextValid && hasMedia}",
-    );
     return isTextValid && hasMedia;
   }
 

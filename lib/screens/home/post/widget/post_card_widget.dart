@@ -6,7 +6,7 @@ class PostCard extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback onTapPost;
   final bool? loading;
-  final Function(double rating)? onRatingSubmitted;
+  final Future<double?> Function(double rating)? onRatingSubmitted;
   final Function(String rating)? onCommentSubmitted;
 
   const PostCard({
@@ -29,7 +29,7 @@ class _PostCardState extends State<PostCard> {
   int _localCommentCount = 0;
   String? _commentString;
   bool _isCommentTapped = false;
-
+  late PostModel _localPost; // local mutable copy
   static const int POINTS_PER_STAR = 20;
   static const int MAX_POINTS = 100;
   static const double RAW_PER_STAR = 0.2; // 1 star = 0.2 raw
@@ -37,6 +37,7 @@ class _PostCardState extends State<PostCard> {
   @override
   void initState() {
     super.initState();
+    _localPost = widget.post;
     _updateStarFromAPI(widget.post.postRating ?? 0.0);
     _localCommentCount = widget.post.commentsCount ?? 0;
     _commentString = widget.post.content ?? "";
@@ -77,44 +78,42 @@ class _PostCardState extends State<PostCard> {
     if (widget.loading == true) return;
 
     final previousRawRating = _apiRawRating;
-
-    // Convert selected stars (1-5) to raw (0.2-1.0)
     final selectedRaw = dialogStars * RAW_PER_STAR;
 
-    // If the user has already rated, we want to update their rating instead of adding
-    if (widget.post.isRated == true && widget.post.postRating != null) {
-      // Subtract previous user rating from total and add new
-      _apiRawRating = (_apiRawRating - widget.post.postRating! + selectedRaw)
-          .clamp(0.0, MAX_POINTS * RAW_PER_STAR / POINTS_PER_STAR);
-    } else {
-      // First time rating
-      _apiRawRating = (_apiRawRating + selectedRaw).clamp(0.0, 1.0);
-    }
-
-    // Update star value for UI
-    _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
-
-    setState(() {});
+    setState(() {
+      // ✅ Optimistic cumulative update
+      _apiRawRating = previousRawRating + selectedRaw;
+      _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
+    });
 
     try {
       if (widget.onRatingSubmitted != null) {
-        // Send selected raw rating to API
-        await widget.onRatingSubmitted!(dialogStars);
+        // Send only selectedRaw (this user’s rating) to API
+        final updatedRaw = await widget.onRatingSubmitted!(dialogStars);
+
+        if (updatedRaw != null) {
+          // ✅ Backend returns final cumulative rating
+          _apiRawRating = updatedRaw;
+          _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
+
+          _localPost = _localPost.copyWith(
+            postRating: updatedRaw,
+            isRated: true,
+          );
+        }
       }
 
-      // Mark post as rated
-      // widget.post.isRated = true;
-      // widget.post.postRating = selectedRaw;
-
+      setState(() {});
       showToast("Rating submitted successfully!");
     } catch (e) {
-      // revert on error
+      // ❌ revert on failure
       _apiRawRating = previousRawRating;
       _starValue = previousRawRating / RAW_PER_STAR;
       setState(() {});
       showToast("Failed to submit rating. Try again.");
     }
   }
+
 
   int get _displayPoints => _totalPoints;
 
@@ -230,6 +229,7 @@ class _PostCardState extends State<PostCard> {
                         const SizedBox(width: 10),
                         Text(
                           _apiRawRating.toStringAsFixed(1),
+                          // widget.post.postRating!.toStringAsFixed(1),
                           // shows backend raw value like 1.0
                           style: styleW700S16,
                         ),

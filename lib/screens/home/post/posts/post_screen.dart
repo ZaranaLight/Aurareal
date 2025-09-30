@@ -224,8 +224,13 @@ class HomeScreen extends StatelessWidget {
                                     }
                                   },
                                   loading: provider.loader,
-                                  onRatingSubmitted: (rate) {
-                                    print("rater1============ ${rate}");
+                                  onRatingSubmitted: (rate) async {
+                                    print(
+                                      "Raw rating selected: $rate",
+                                    ); // 0.2, 0.4, 0.6, etc.
+
+                                    double? updatedRaw;
+
                                     if (!provider
                                         .postListResponse[index]
                                         .isRated!) {
@@ -233,17 +238,21 @@ class HomeScreen extends StatelessWidget {
                                         context,
                                         postId:
                                             provider.postListResponse[index].id,
-                                        rating: rate.toStringAsFixed(0),
+                                        rating: rate.toString(),
                                       );
                                     } else {
                                       provider.updateRatePostAPI(
                                         context,
                                         postId:
                                             provider.postListResponse[index].id,
-                                        rating: rate.toStringAsFixed(0),
+                                        rating: rate.toString(),
                                       );
                                     }
+
+                                    // 🔑 Return the actual raw rating from API back to PostCard
+                                    return updatedRaw;
                                   },
+
                                   onCommentSubmitted: (val) {
                                     print("value comment ========= ${val}");
                                     // provider.commentPostAPI(

@@ -137,7 +137,9 @@ class _SearchScreenState extends State<SearchScreen> {
                                   provider.postListResponse[index].userId?.id,
                             );
                           },
-                          onRatingSubmitted: (rate) {
+                          onRatingSubmitted: (rate) async {
+                            return null;
+
                             //
                             // var rating = PostRatingToStars(rate).toStarRating();
                             // final post = provider.postListResponse[index];

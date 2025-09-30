@@ -610,7 +610,9 @@ class UploadScreen extends StatelessWidget {
                               }
                             },
                             onCommentSubmitted: (val) {},
-                            onRatingSubmitted: (rate) {
+                            onRatingSubmitted: (rate) async {
+                              return null;
+
                               // if (!provider
                               //     .postByUserResponse[index]
                               //     .isRated!) {
