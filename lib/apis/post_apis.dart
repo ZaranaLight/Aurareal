@@ -154,7 +154,6 @@ class PostAPI {
   }
 
   ///Get Post By USer
-  /// Get Post By User
   static Future<AppResponse2<PostModel>?> getPostByUserAPI({
     int page = 1,
     int pageSize = 10,
@@ -175,13 +174,14 @@ class PostAPI {
       final queryParams = {
         "page": page,
         "page_size": pageSize,
-        "user_id": userId,
-        "current_user_id": userData?.id,
+        // "user_id": userId,
+        // "current_user_id": userData?.id,
       };
 
       final response = await ApiService.getApi(
-        url: EndPoints.getUserProfileWithPosts,
-        queryParams: queryParams, // <- pass query params
+        url:
+            '${EndPoints.getUserProfileWithPosts}$userId&currentUserId=${userData?.id}',
+        queryParams: {}, // <- pass query params
         header: headers,
       );
 

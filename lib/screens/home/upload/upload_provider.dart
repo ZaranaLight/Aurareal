@@ -8,7 +8,7 @@ class UploadProvider extends ChangeNotifier {
   }
 
   Future<void> init() async {
-    await getPostByUserAPI(showLoader: true, resetData: true);
+    await getPostByUserAPI(showLoader: true, resetData: true,);
   }
 
   AppResponse2<PostModel>? paginationModel;
@@ -59,6 +59,7 @@ class UploadProvider extends ChangeNotifier {
       posts.clear();
     }
 
+    print('post user id === ${postUserId}');
     try {
       final model = await PostAPI.getPostByUserAPI(
         page: currentPage + 1, // API expects 1-based indexing
@@ -77,7 +78,8 @@ class UploadProvider extends ChangeNotifier {
           paginationModel = model.copyWith();
         } else {
           // Prevent duplicate posts
-          final existingIds = paginationModel?.list?.map((e) => e.id).toSet() ?? {};
+          final existingIds = paginationModel?.list?.map((e) => e.id).toSet() ??
+              {};
           final newItems = (model.list ?? [])
               .where((e) => !existingIds.contains(e.id))
               .toList();
@@ -89,7 +91,8 @@ class UploadProvider extends ChangeNotifier {
 
         // Update hasMoreData based on API response
         hasMoreData =
-            (model.totalPages != null && (currentPage + 1) < model.totalPages!) ||
+            (model.totalPages != null &&
+                (currentPage + 1) < model.totalPages!) ||
                 ((model.list?.length ?? 0) >= pageSize);
 
         currentPage++;
@@ -258,7 +261,8 @@ class UploadProvider extends ChangeNotifier {
           context,
           MaterialPageRoute(
             builder:
-                (_) => ChangeNotifierProvider(
+                (_) =>
+                ChangeNotifierProvider(
                   create: (_) {
                     final provider = MessageProvider();
                     provider.initializeChat(
@@ -295,11 +299,10 @@ class UploadProvider extends ChangeNotifier {
   }
 
   /// Updated Rating APIs with local updates
-  Future<void> updateRatePostAPI(
-      BuildContext context, {
-        String? postId,
-        String? rating,
-      }) async {
+  Future<void> updateRatePostAPI(BuildContext context, {
+    String? postId,
+    String? rating,
+  }) async {
     if (userData == null || userData?.id == null) return;
 
     // Store original rating for rollback if needed
@@ -388,12 +391,12 @@ class UploadProvider extends ChangeNotifier {
       // Handle error - maybe show a message or revert changes
     }
   }
+
   ///New Rate API - Add new rating
-  Future<void> newRatePostAPI(
-      BuildContext context, {
-        String? postId,
-        String? rating,
-      }) async {
+  Future<void> newRatePostAPI(BuildContext context, {
+    String? postId,
+    String? rating,
+  }) async {
     print("api rating ========== ${rating}");
     if (userData == null || userData?.id == null) return;
 
@@ -432,6 +435,7 @@ class UploadProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   @override
   void dispose() {
     _disposed = true;

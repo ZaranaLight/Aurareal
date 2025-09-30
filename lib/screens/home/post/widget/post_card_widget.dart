@@ -57,8 +57,6 @@ class _PostCardState extends State<PostCard> {
     }
   }
 
-  /// Convert API cumulative raw rating to display points
-  /// API: 1.0 = 5 stars, 2.0 = 10 stars, etc.
   /// Display: Show only portion out of 100 points (max 5 stars)
   void _updateStarFromAPI(double apiRawRating) {
     // Store backend rating (0.0–1.0)
@@ -71,6 +69,7 @@ class _PostCardState extends State<PostCard> {
   }
 
   double _apiRawRating = 0.0; // backend rating (0.0-1.0)
+  bool? isRated = false;
 
   /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
   /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
@@ -100,6 +99,8 @@ class _PostCardState extends State<PostCard> {
             postRating: updatedRaw,
             isRated: true,
           );
+          isRated = true;
+          print("isRated==================== ${isRated}");
         }
       }
 
@@ -113,7 +114,6 @@ class _PostCardState extends State<PostCard> {
       showToast("Failed to submit rating. Try again.");
     }
   }
-
 
   int get _displayPoints => _totalPoints;
 
@@ -199,6 +199,10 @@ class _PostCardState extends State<PostCard> {
                 onTap: () async {
                   if (widget.loading == true) return;
 
+                  print("isRated---- on tap --- ${isRated}");
+                  if (isRated!) {
+                    return;
+                  }
                   if (widget.post.isRated == true) {
                     showToast("You have already rated this post");
                     return;

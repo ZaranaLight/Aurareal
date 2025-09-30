@@ -543,7 +543,6 @@ class PostsProvider extends ChangeNotifier {
         } else if (response != null &&
             response.statusCode == 400 &&
             result['isDuplicate'] == true) {
-          print("Comment already exists, skipping refreshPostListPage");
         } else {
           _errorComments = "Failed to comment";
           if (loaderComments) showCatchToast(_errorComments, null);
