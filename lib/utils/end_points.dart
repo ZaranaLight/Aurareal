@@ -41,8 +41,7 @@ class EndPoints {
   static const createPostAPI = "${baseUrl}createpost";
   static const getAllPostAPI = "${baseUrl}getallposts";
   static const getPostByUSer = "${baseUrl}getpostsbyuser?userId";
-  static const getUserProfileWithPosts =
-      "${baseUrl}getUserProfileWithPosts?userId=";
+  static const getUserProfileWithPosts = "${baseUrl}getUserProfileWithPosts";
 
   static const newRatePost = "${baseUrl}ratepost";
   static const updatePostRating = "${baseUrl}updatePostRating";

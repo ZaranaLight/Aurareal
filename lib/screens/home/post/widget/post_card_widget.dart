@@ -46,9 +46,14 @@ class _PostCardState extends State<PostCard> {
   @override
   void didUpdateWidget(PostCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.post.postRating != widget.post.postRating) {
-      setState(() => _updateStarFromAPI(widget.post.postRating ?? 0.0));
+
+    // ⭐ Only update if API actually changed and user hasn't just updated locally
+    if (oldWidget.post.postRating != widget.post.postRating &&
+        widget.post.postRating != null &&
+        widget.post.postRating != 0.0) {
+      setState(() => _updateStarFromAPI(widget.post.postRating!));
     }
+
     if (oldWidget.post.commentsCount != widget.post.commentsCount) {
       _localCommentCount = widget.post.commentsCount ?? 0;
     }
@@ -59,19 +64,16 @@ class _PostCardState extends State<PostCard> {
 
   /// Display: Show only portion out of 100 points (max 5 stars)
   void _updateStarFromAPI(double apiRawRating) {
-    // Store backend rating (0.0–1.0)
+    // ✅ don’t reset to 0.0 unnecessarily
+    if (apiRawRating <= 0) return;
+
     _apiRawRating = apiRawRating;
-
-    // Calculate 0–5 star value for StarRating widget
     _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
-
-    setState(() {}); // refresh UI
   }
 
   double _apiRawRating = 0.0; // backend rating (0.0-1.0)
   bool? isRated = false;
 
-  /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
   /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
   void _handleRatingSubmitted(double dialogStars) async {
     if (widget.loading == true) return;

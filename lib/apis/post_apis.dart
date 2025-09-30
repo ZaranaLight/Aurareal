@@ -156,32 +156,36 @@ class PostAPI {
   ///Get Post By USer
   static Future<AppResponse2<PostModel>?> getPostByUserAPI({
     int page = 1,
-    int pageSize = 10,
-    String? userId,
+    int pageSize = 20,
+    required String userId,
   }) async {
     String token = PrefService.getString(PrefKeys.token);
     print("userId======== $userId");
+    print("userId======== $page");
 
     try {
-      // Remove quotes if token has them
+      // Clean token if wrapped in quotes
       if (token.startsWith('"') && token.endsWith('"')) {
         token = token.substring(1, token.length - 1);
       }
 
       final headers = {"token": token};
 
-      // Build query params for pagination
+      // ✅ Build all query params correctly
       final queryParams = {
+        "userId": userId,
+        "currentUserId": userData?.id,
         "page": page,
         "page_size": pageSize,
-        // "user_id": userId,
-        // "current_user_id": userData?.id,
       };
 
+      print("📤 Sending query params: $queryParams");
+
       final response = await ApiService.getApi(
-        url:
-            '${EndPoints.getUserProfileWithPosts}$userId&currentUserId=${userData?.id}',
-        queryParams: {}, // <- pass query params
+        url: EndPoints.getUserProfileWithPosts,
+        // ✅ no string concatenation here
+        queryParams: queryParams,
+        // ✅ clean query params
         header: headers,
       );
 
@@ -190,7 +194,7 @@ class PostAPI {
         return null;
       }
 
-      print("API GET BY USER POST ${response.body}");
+      print("✅ API GET BY USER POST RESPONSE: ${response.body}");
 
       final model = appResponseFromJson2<PostModel>(
         response.body,
@@ -200,7 +204,6 @@ class PostAPI {
       );
 
       if (model.isSuccess) {
-        // showSuccessToast(model.message ?? "Posts fetched successfully");
         return model;
       } else {
         showCatchToast(model.message ?? "Failed to fetch posts", null);
@@ -211,6 +214,65 @@ class PostAPI {
       return null;
     }
   }
+
+  // static Future<AppResponse2<PostModel>?> getPostByUserAPI({
+  //   int page = 1,
+  //   int pageSize = 10,
+  //   String? userId,
+  // }) async {
+  //   String token = PrefService.getString(PrefKeys.token);
+  //   print("userId======== $userId");
+  //
+  //   try {
+  //     // Remove quotes if token has them
+  //     if (token.startsWith('"') && token.endsWith('"')) {
+  //       token = token.substring(1, token.length - 1);
+  //     }
+  //
+  //     final headers = {"token": token};
+  //
+  //     // Build query params for pagination
+  //     final queryParams = {
+  //       "page": page,
+  //       "page_size": pageSize,
+  //       // "user_id": userId,
+  //       // "current_user_id": userData?.id,
+  //     };
+  //
+  //     print("page query params--- ${queryParams}");
+  //     final response = await ApiService.getApi(
+  //       url:
+  //           '${EndPoints.getUserProfileWithPosts}$userId&currentUserId=${userData?.id}',
+  //       queryParams: queryParams, // <- pass query params
+  //       header: headers,
+  //     );
+  //
+  //     if (response == null) {
+  //       showCatchToast('No response from server', null);
+  //       return null;
+  //     }
+  //
+  //     print("API GET BY USER POST ${response.body}");
+  //
+  //     final model = appResponseFromJson2<PostModel>(
+  //       response.body,
+  //       converter:
+  //           (dynamic data) => PostModel.fromJson(data as Map<String, dynamic>),
+  //       dataKey: 'posts',
+  //     );
+  //
+  //     if (model.isSuccess) {
+  //       // showSuccessToast(model.message ?? "Posts fetched successfully");
+  //       return model;
+  //     } else {
+  //       showCatchToast(model.message ?? "Failed to fetch posts", null);
+  //       return null;
+  //     }
+  //   } catch (exception, stack) {
+  //     showCatchToast(exception, stack);
+  //     return null;
+  //   }
+  // }
 
   // static Future<AppResponse2<PostModel>?> getPostByUserAPI({
   //   int page = 1,

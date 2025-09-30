@@ -61,6 +61,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ? _buildEmptyState(context)
                         : CustomListView(
                           itemCount: chatProvider.visibleChatList.length,
+                          padding: EdgeInsets.only(bottom: 100.ph),
                           onRefresh: () => chatProvider.fetchUserChatRooms(),
                           itemBuilder: (context, index) {
                             final chat = chatProvider.visibleChatList[index];

@@ -181,7 +181,8 @@ class ProfileScreen extends StatelessWidget {
 
                   // Email Field
                   AppTextField(
-                    controller: provider.emailController,
+                    controller: TextEditingController(text: "testdeveloper@smarttechnoc@gmail.com"),
+                    // controller: provider.emailController,
                     error: provider.emailError,
                     hintText: context.l10n?.emailAddress ?? "",
                     prefixIcon: Padding(
