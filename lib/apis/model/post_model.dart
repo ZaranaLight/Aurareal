@@ -100,7 +100,10 @@ class PostModel {
       // Parse media
       privacyLevel: json['privacy_level'] as int?,
       locationId: json['location_id'] as String?,
-      postRating: (json['post_rating'] as num?)?.toDouble(),
+      postRating:
+          json['post_rating'] != null
+              ? double.tryParse(json['post_rating'].toString())
+              : null,
       commentsCount: json['comments_count'] as int?,
       sharesCount: json['shares_count'] as int?,
       isDeleted: json['is_deleted'] as bool?,
@@ -121,7 +124,6 @@ class PostModel {
     );
   }
 
-  // Helper method for safe DateTime parsing
   static DateTime? _parseDateTime(dynamic value) {
     try {
       if (value is String && value.isNotEmpty) {

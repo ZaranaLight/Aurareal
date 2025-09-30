@@ -12,6 +12,7 @@ class ChatProvider extends ChangeNotifier {
 
   // Getters
   List<GetUserChatRoomModel> get chatList => visibleChatList;
+
   String get searchQuery => _searchQuery;
 
   /// 🔥 Fetch user chat rooms from API
@@ -67,7 +68,7 @@ class ChatProvider extends ChangeNotifier {
 
     return _chatList.where((room) {
       final otherParticipant = room.participants?.firstWhere(
-            (participant) => participant.id != userData!.id!,
+        (participant) => participant.id != userData!.id!,
         orElse: () => room.participants!.first,
       );
 
@@ -117,7 +118,7 @@ class ChatProvider extends ChangeNotifier {
   /// 🔔 Get unread count for specific chat
   int getUnreadCount(String chatId) {
     final chat = _chatList.firstWhere(
-          (c) => c.id == chatId,
+      (c) => c.id == chatId,
       orElse: () => GetUserChatRoomModel(),
     );
     return chat.unreadCount?[userData!.id!] ?? 0;

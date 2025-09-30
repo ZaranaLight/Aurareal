@@ -11,6 +11,9 @@ enum LocationStatus {
 }
 
 class GetLocationService {
+  static Position? _lastPosition;
+  static Map<String, String>? _lastAddress;
+
   static Future<String?> getAddressFromLatLngs(BuildContext context) async {
     final (lat, lon, error) = await getCurrentLatLon(context);
     if (lat == null || lon == null) return null;
@@ -450,59 +453,114 @@ class GetLocationService {
   //   return false;
   // }
 
-  /// Fetches the current location and returns the position.
-  static Future<Position?> getCurrentLocation(BuildContext context) async {
-    print("Checking current location...");
-    bool serviceEnabled = await isLocationServiceEnabled(context);
+  /// Get current location but reuse cached if available
+  static Future<Position?> getCurrentLocation(
+    BuildContext context, {
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh && _lastPosition != null) {
+      return _lastPosition;
+    }
+
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) return null;
 
     LocationPermission permission = await Geolocator.checkPermission();
-    print("Initial permission: $permission");
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
-      print("After request permission: $permission");
-      if (permission == LocationPermission.denied) {
-        await _openSettingsIfNeeded(context);
-        return null;
-      }
+      if (permission == LocationPermission.denied) return null;
     }
+    if (permission == LocationPermission.deniedForever) return null;
 
-    if (permission == LocationPermission.deniedForever) {
-      await _openSettingsIfNeeded(context);
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+
+      // Cache the position
+      _lastPosition = position;
+
+      // Save to preferences
+      await PrefService.set(PrefKeys.latitude, position.latitude);
+      await PrefService.set(PrefKeys.longitude, position.longitude);
+
+      return position;
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error fetching location: $e")));
+      }
       return null;
     }
-
-    if (permission == LocationPermission.whileInUse ||
-        permission == LocationPermission.always) {
-      try {
-        Position position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-          ),
-        );
-        print("Current position: $position");
-        await PrefService.set(PrefKeys.latitude, position.latitude);
-        await PrefService.set(PrefKeys.longitude, position.longitude);
-        return position;
-      } catch (e) {
-        print("Error getting current location: $e");
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Error fetching location: $e")),
-          );
-        }
-        return null;
-      }
-    }
-    return null;
   }
 
-  /// Fetches address from current location.
+  // /// Fetches the current location and returns the position.
+  // static Future<Position?> getCurrentLocation(BuildContext context) async {
+  //   print("Checking current location...");
+  //   bool serviceEnabled = await isLocationServiceEnabled(context);
+  //   if (!serviceEnabled) return null;
+  //
+  //   LocationPermission permission = await Geolocator.checkPermission();
+  //   print("Initial permission: $permission");
+  //   if (permission == LocationPermission.denied) {
+  //     permission = await Geolocator.requestPermission();
+  //     print("After request permission: $permission");
+  //     if (permission == LocationPermission.denied) {
+  //       await _openSettingsIfNeeded(context);
+  //       return null;
+  //     }
+  //   }
+  //
+  //   if (permission == LocationPermission.deniedForever) {
+  //     await _openSettingsIfNeeded(context);
+  //     return null;
+  //   }
+  //
+  //   if (permission == LocationPermission.whileInUse ||
+  //       permission == LocationPermission.always) {
+  //     try {
+  //       Position position = await Geolocator.getCurrentPosition(
+  //         locationSettings: const LocationSettings(
+  //           accuracy: LocationAccuracy.high,
+  //         ),
+  //       );
+  //       print("Current position: $position");
+  //       await PrefService.set(PrefKeys.latitude, position.latitude);
+  //       await PrefService.set(PrefKeys.longitude, position.longitude);
+  //       return position;
+  //     } catch (e) {
+  //       print("Error getting current location: $e");
+  //       if (context.mounted) {
+  //         ScaffoldMessenger.of(context).showSnackBar(
+  //           SnackBar(content: Text("Error fetching location: $e")),
+  //         );
+  //       }
+  //       return null;
+  //     }
+  //   }
+  //   return null;
+  // }
+
+  /// Clear cached location (optional)
+  static void clearCache() {
+    _lastPosition = null;
+    _lastAddress = null;
+  }
+
+  /// Get address from lat/lon, reuse cached if available
   static Future<Map<String, String>?> getAddressFromLatLng(
-    BuildContext context,
-  ) async {
-    print("Fetching address from location...");
-    Position? position = await getCurrentLocation(context);
+    BuildContext context, {
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh && _lastAddress != null) return _lastAddress;
+
+    Position? position = await getCurrentLocation(
+      context,
+      forceRefresh: forceRefresh,
+    );
     if (position == null) return null;
 
     try {
@@ -510,40 +568,87 @@ class GetLocationService {
         position.latitude,
         position.longitude,
       );
-      if (placemarks.isNotEmpty) {
-        Placemark placemark = placemarks.first;
-        String address =
-            "${placemark.street}, ${placemark.locality}, ${placemark.administrativeArea}, ${placemark.country}";
-        String city = placemark.locality ?? ''; // City
-        String state = placemark.administrativeArea ?? ''; // State
-        String country = placemark.country ?? ''; // Country
+      if (placemarks.isEmpty) return null;
 
-        if (kDebugMode) {
-          print("Place mark Location: $address \n $country \n $state \n $city");
-        }
-        await PrefService.set(PrefKeys.location, address);
-        await PrefService.set(PrefKeys.country, country);
-        await PrefService.set(PrefKeys.state, state);
-        await PrefService.set(PrefKeys.city, city);
+      Placemark placemark = placemarks.first;
+      String address =
+          "${placemark.street}, ${placemark.locality}, ${placemark.administrativeArea}, ${placemark.country}";
+      String city = placemark.locality ?? '';
+      String state = placemark.administrativeArea ?? '';
+      String country = placemark.country ?? '';
 
-        return {
-          'address': address,
-          'city': city,
-          'state': state,
-          'country': country,
-          'latitude': position.latitude.toString(),
-          'longitude': position.longitude.toString(),
-        };
-      }
+      _lastAddress = {
+        'address': address,
+        'city': city,
+        'state': state,
+        'country': country,
+        'latitude': position.latitude.toString(),
+        'longitude': position.longitude.toString(),
+      };
+
+      // Save to preferences
+      await PrefService.set(PrefKeys.location, address);
+      await PrefService.set(PrefKeys.city, city);
+      await PrefService.set(PrefKeys.state, state);
+      await PrefService.set(PrefKeys.country, country);
+
+      return _lastAddress;
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text("Error fetching address: $e")));
       }
+      return null;
     }
-    return null;
   }
+
+  // static Future<Map<String, String>?> getAddressFromLatLng(
+  //   BuildContext context,
+  // ) async {
+  //   print("Fetching address from location...");
+  //   Position? position = await getCurrentLocation(context);
+  //   if (position == null) return null;
+  //
+  //   try {
+  //     List<Placemark> placemarks = await placemarkFromCoordinates(
+  //       position.latitude,
+  //       position.longitude,
+  //     );
+  //     if (placemarks.isNotEmpty) {
+  //       Placemark placemark = placemarks.first;
+  //       String address =
+  //           "${placemark.street}, ${placemark.locality}, ${placemark.administrativeArea}, ${placemark.country}";
+  //       String city = placemark.locality ?? ''; // City
+  //       String state = placemark.administrativeArea ?? ''; // State
+  //       String country = placemark.country ?? ''; // Country
+  //
+  //       if (kDebugMode) {
+  //         print("Place mark Location: $address \n $country \n $state \n $city");
+  //       }
+  //       await PrefService.set(PrefKeys.location, address);
+  //       await PrefService.set(PrefKeys.country, country);
+  //       await PrefService.set(PrefKeys.state, state);
+  //       await PrefService.set(PrefKeys.city, city);
+  //
+  //       return {
+  //         'address': address,
+  //         'city': city,
+  //         'state': state,
+  //         'country': country,
+  //         'latitude': position.latitude.toString(),
+  //         'longitude': position.longitude.toString(),
+  //       };
+  //     }
+  //   } catch (e) {
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(
+  //         context,
+  //       ).showSnackBar(SnackBar(content: Text("Error fetching address: $e")));
+  //     }
+  //   }
+  //   return null;
+  // }
 
   /// Helper function to open app settings with a prompt.
   static Future<void> _openSettingsIfNeeded(BuildContext context) async {

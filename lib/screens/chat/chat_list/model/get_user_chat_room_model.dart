@@ -9,9 +9,9 @@ class GetUserChatRoomModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final int? v;
-  final DateTime? latestMessageTime; // ✅ Added missing field
-  final String? latestMessage; // ✅ Added missing field
-  final String? messageType; // ✅ Added missing field
+  final DateTime? latestMessageTime;
+  final String? latestMessage;
+  final String? messageType;
 
   GetUserChatRoomModel({
     this.id,
@@ -38,7 +38,7 @@ class GetUserChatRoomModel {
       createdBy: json['createdBy'] as String?,
       unreadCount:
           json['unreadCount'] != null
-              ? Map<String, int>.from(json['unreadCount'])
+              ? Map<String, int>.from(json['unreadCount'] as Map)
               : null,
       createdAt:
           json['createdAt'] != null
@@ -85,7 +85,7 @@ class Participant {
   final String? fullName;
   final String? phoneNumber;
   final Profile? profile;
-  final bool? isOnline; // ✅ Added missing field
+  final bool? isOnline;
 
   Participant({
     this.id,

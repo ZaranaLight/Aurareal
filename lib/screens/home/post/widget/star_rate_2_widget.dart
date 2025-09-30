@@ -1,7 +1,7 @@
 import 'package:aura_real/aura_real.dart';
 
 class StarRating extends StatelessWidget {
-  final double rating; // 0.0 - 1.0 internal
+  final double rating; // now rating is 0-100 points
   final double size;
   final double space;
   final Color? activeColor;
@@ -16,13 +16,13 @@ class StarRating extends StatelessWidget {
     this.inactiveColor = Colors.grey,
   });
 
-  static const double PER_STAR_VALUE = 0.2;
+  static const double PER_STAR_VALUE = 20; // 1 star = 20 points
   static const int STARS_COUNT = 5;
 
   @override
   Widget build(BuildContext context) {
-    double clampedRating = rating.clamp(0.0, 1.0);
-    double starValue = clampedRating / PER_STAR_VALUE;
+    double clampedRating = rating.clamp(0.0, 100.0);
+    double starValue = clampedRating / PER_STAR_VALUE; // 0.0-5.0 stars
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -33,14 +33,12 @@ class StarRating extends StatelessWidget {
           padding: EdgeInsets.only(right: index < STARS_COUNT - 1 ? space : 0),
           child: Stack(
             children: [
-              // Empty star background
               SvgAsset(
                 imagePath: AssetRes.starUnFillIcon,
                 width: size,
                 height: size,
                 color: inactiveColor,
               ),
-              // Filled portion
               ClipRect(
                 clipper: _StarClipper(fillFraction),
                 child: SvgAsset(
@@ -60,11 +58,13 @@ class StarRating extends StatelessWidget {
 
 // Clipper to fill star proportionally
 class _StarClipper extends CustomClipper<Rect> {
-  final double fillPercent; // 0.0 - 1.0
+  final double fillPercent; // 0.0 - 1.0 per star
+
   _StarClipper(this.fillPercent);
 
   @override
   Rect getClip(Size size) {
+    // Fill width proportional to fillPercent
     return Rect.fromLTRB(0, 0, size.width * fillPercent, size.height);
   }
 

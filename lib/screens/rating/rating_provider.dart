@@ -95,8 +95,8 @@ class RatingProvider extends ChangeNotifier {
           position: LatLng(user.latitude ?? 0, user.longitude ?? 0),
           icon: markerIcon,
           infoWindow: InfoWindow(
-            title: user.displayName,
-            snippet: '${user.ratingsAverage.toStringAsFixed(1)}/10 ⭐',
+            title: user.fullName,
+            snippet: '${user.profile?.ratingsAvg?.toStringAsFixed(1)}/10 ⭐',
           ),
           onTap: () => _onMarkerTapped(user),
         );
@@ -109,7 +109,7 @@ class RatingProvider extends ChangeNotifier {
           position: LatLng(user.latitude ?? 0, user.longitude ?? 0),
           infoWindow: InfoWindow(
             title: user.displayName,
-            snippet: '${user.ratingsAverage.toStringAsFixed(1)}/10 ⭐',
+            snippet: '${user.profile?.ratingsAvg?.toStringAsFixed(1)}/10 ⭐',
           ),
           onTap: () => _onMarkerTapped(user),
         );
@@ -122,7 +122,6 @@ class RatingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// create Custom Marker
   /// create Custom Marker
   Future<BitmapDescriptor> _createCustomMarker(
     RatingProfileUserModel user, {
@@ -233,7 +232,7 @@ class RatingProvider extends ChangeNotifier {
 
       final ratingPainter = TextPainter(
         text: TextSpan(
-          text: user.ratingsAverage.toStringAsFixed(1),
+          text: user.profile?.ratingsAvg?.toStringAsFixed(1),
           style: TextStyle(
             color: ColorRes.primaryColor,
             fontSize: 12,
@@ -266,138 +265,6 @@ class RatingProvider extends ChangeNotifier {
     }
   }
 
-  // Future<BitmapDescriptor> _createCustomMarker(
-  //   RatingProfileUserModel user, {
-  //   double size = 70.0,
-  // }) async {
-  //   try {
-  //     final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
-  //     final Canvas canvas = Canvas(pictureRecorder);
-  //     final Paint paint = Paint()..isAntiAlias = true;
-  //
-  //     const double borderWidth = 4.0;
-  //     const double badgeHeight = 20.0;
-  //     const double badgeWidth = 40.0;
-  //
-  //     // Draw white circular border background
-  //     final center = Offset(size / 2, size / 2);
-  //     final radius = size / 2;
-  //     canvas.drawCircle(center, radius, paint..color = Colors.white);
-  //
-  //     // Draw primary color circle (inner border)
-  //     canvas.drawCircle(
-  //       center,
-  //       radius - borderWidth / 2,
-  //       paint..color = ColorRes.primaryColor,
-  //     );
-  //
-  //     // Load user profile image - use app logo as fallback
-  //     ui.Image profileImage;
-  //     bool usingAppLogo = false;
-  //
-  //     if (user.profile?.profileImage != null) {
-  //       try {
-  //         final url =
-  //             '${EndPoints.domain}${user.profile!.profileImage!.toBackslashPath()}';
-  //         final response = await http.get(Uri.parse(url));
-  //         if (response.statusCode == 200) {
-  //           final codec = await ui.instantiateImageCodec(response.bodyBytes);
-  //           final frame = await codec.getNextFrame();
-  //           profileImage = frame.image;
-  //         } else {
-  //           // If image load fails, use app logo
-  //           profileImage = await _loadAppLogoAsUiImage();
-  //           usingAppLogo = true;
-  //         }
-  //       } catch (e) {
-  //         print("Failed to load profile image: $e");
-  //         // Use app logo if any error occurs
-  //         profileImage = await _loadAppLogoAsUiImage();
-  //         usingAppLogo = true;
-  //       }
-  //     } else {
-  //       // If no profile image available, use app logo
-  //       profileImage = await _loadAppLogoAsUiImage();
-  //       usingAppLogo = true;
-  //     }
-  //
-  //     // If using app logo, don't draw the primary color border
-  //     if (usingAppLogo) {
-  //       // Redraw the white background to cover the primary color border
-  //       canvas.drawCircle(center, radius, paint..color = Colors.white);
-  //     }
-  //
-  //     // Clip profile image into circle
-  //     canvas.save();
-  //     final clipPath =
-  //         Path()..addOval(
-  //           Rect.fromCircle(center: center, radius: radius - borderWidth),
-  //         );
-  //     canvas.clipPath(clipPath);
-  //
-  //     // Draw profile image (or app logo) inside circle
-  //     final srcRect = Rect.fromLTWH(
-  //       0,
-  //       0,
-  //       profileImage.width.toDouble(),
-  //       profileImage.height.toDouble(),
-  //     );
-  //     final dstRect = Rect.fromCircle(
-  //       center: center,
-  //       radius: radius - borderWidth,
-  //     );
-  //     canvas.drawImageRect(profileImage, srcRect, dstRect, paint);
-  //     canvas.restore();
-  //
-  //     // Draw rating badge (white rounded rectangle)
-  //     final badgeRect = RRect.fromRectAndRadius(
-  //       Rect.fromLTWH(
-  //         (size - badgeWidth) / 2,
-  //         size - badgeHeight - 4,
-  //         badgeWidth,
-  //         badgeHeight,
-  //       ),
-  //       const Radius.circular(6),
-  //     );
-  //     canvas.drawRRect(badgeRect, paint..color = Colors.white);
-  //
-  //     // Draw rating text in primary color
-  //     final textPainter = TextPainter(
-  //       text: TextSpan(
-  //         text: user.ratingsAverage.toStringAsFixed(1),
-  //         style: TextStyle(
-  //           color: ColorRes.primaryColor,
-  //           fontSize: 12,
-  //           fontWeight: FontWeight.bold,
-  //         ),
-  //       ),
-  //       textDirection: TextDirection.ltr,
-  //     );
-  //     textPainter.layout();
-  //     textPainter.paint(
-  //       canvas,
-  //       Offset(
-  //         (size - textPainter.width) / 2,
-  //         size - badgeHeight - 4 + (badgeHeight - textPainter.height) / 2,
-  //       ),
-  //     );
-  //
-  //     // Convert canvas to BitmapDescriptor
-  //     final ui.Image markerImage = await pictureRecorder.endRecording().toImage(
-  //       size.toInt(),
-  //       size.toInt(),
-  //     );
-  //     final byteData = await markerImage.toByteData(
-  //       format: ui.ImageByteFormat.png,
-  //     );
-  //     return BitmapDescriptor.bytes(byteData!.buffer.asUint8List());
-  //   } catch (e) {
-  //     print('Error creating custom marker: $e');
-  //     // Fallback to simple app logo marker without primary color
-  //     return await _createSimpleAppLogoMarker();
-  //   }
-  // }
-
   /// Helper to load app logo as ui.Image
   Future<ui.Image> _loadAppLogoAsUiImage({int targetWidth = 100}) async {
     final ByteData data = await rootBundle.load(AssetRes.appLogo);
@@ -408,36 +275,6 @@ class RatingProvider extends ChangeNotifier {
     );
     final frame = await codec.getNextFrame();
     return frame.image;
-  }
-
-  // Future<ui.Image> _loadAppLogoAsUiImage() async {
-  //   try {
-  //     final byteData = await rootBundle.load(AssetRes.appLogo);
-  //     final codec = await ui.instantiateImageCodec(
-  //       byteData.buffer.asUint8List(),
-  //     );
-  //     final frame = await codec.getNextFrame();
-  //     return frame.image;
-  //   } catch (e) {
-  //     print('Error loading app logo: $e');
-  //     // Fallback to a simple white circle
-  //     return _createSimpleFallbackImage();
-  //   }
-  // }
-
-  /// Create a simple white circle as fallback
-  Future<ui.Image> _createSimpleFallbackImage() async {
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    final paint =
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.fill;
-
-    canvas.drawCircle(Offset(25, 25), 25, paint);
-
-    final picture = recorder.endRecording();
-    return await picture.toImage(50, 50);
   }
 
   /// Create a simple marker with just the app logo (no primary color)
@@ -545,20 +382,6 @@ class RatingProvider extends ChangeNotifier {
     return BitmapDescriptor.bytes(byteData!.buffer.asUint8List());
   }
 
-  // /// Helper to load app logo as ui.Image
-  // Future<ui.Image> _loadAppLogoAsUiImage() async {
-  //   try {
-  //     final byteData = await rootBundle.load(AssetRes.appLogo);
-  //     final codec = await ui.instantiateImageCodec(byteData.buffer.asUint8List());
-  //     final frame = await codec.getNextFrame();
-  //     return frame.image;
-  //   } catch (e) {
-  //     print('Error loading app logo: $e');
-  //     // Fallback to a simple colored circle if app logo fails
-  //     return _createFallbackImage();
-  //   }
-  // }
-
   ///on Marker Tapped
   Future<void> _onMarkerTapped(RatingProfileUserModel user) async {
     selectedPost = null;
@@ -586,7 +409,7 @@ class RatingProvider extends ChangeNotifier {
           content: "Sample post content for ${user.displayName}",
           postImage: user.profile?.profileImage,
           // Use profile image as post image
-          postRating: user.ratingsAverage,
+          postRating: user.profile?.ratingsAvg,
           createdAt: DateTime.now(),
           // Add other fields as needed (e.g., location from geoLocation)
           geoLocation: GeoLocation(
@@ -607,7 +430,7 @@ class RatingProvider extends ChangeNotifier {
           profile: user.profile,
         ),
         content: "Default post for ${user.displayName}",
-        postRating: user.ratingsAverage,
+        postRating: user.profile?.ratingsAvg,
         createdAt: DateTime.now(),
       );
     }
@@ -669,7 +492,7 @@ class RatingProvider extends ChangeNotifier {
 
     // Update locally first for instant UI feedback
     selectedUser = selectedUser!.copyWith(
-      profile: Profile(ratingsAvg: selectedUser!.ratingsAverage),
+      profile: Profile(ratingsAvg: selectedUser!.profile?.ratingsAvg),
     );
     print("selectedUser--2 ${selectedUser?.profile?.ratingsAvg}");
     notifyListeners();
@@ -687,7 +510,7 @@ class RatingProvider extends ChangeNotifier {
       if (!result) {
         // Revert rating if API fails
         selectedUser = selectedUser!.copyWith(
-          profile: Profile(ratingsAvg: selectedUser!.ratingsAverage),
+          profile: Profile(ratingsAvg: selectedUser!.profile?.ratingsAvg),
         );
 
         print("selectedUser-- ${selectedUser?.profile?.ratingsAvg}");

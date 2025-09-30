@@ -24,19 +24,20 @@ class PostCard extends StatefulWidget {
 }
 
 class _PostCardState extends State<PostCard> {
-  late double _localRawRating; // Internal value (0.0 - 1.0)
-  late double _displayAccumulator; // cumulative display (0.0–...)
+  double? _localRawRating;
+  int _totalPoints = 0;
   int _localCommentCount = 0;
   String? _commentString;
   bool _isCommentTapped = false;
 
-  static const double PER_STAR_VALUE = 0.2; // 1 star = 0.2 internal
-  static const double MAX_RATING = 1.0; // Max internal value
+  static const int POINTS_PER_STAR = 20;
+  static const int MAX_POINTS = 100;
+  static const double RAW_PER_STAR = 0.2; // 1 star = 0.2 raw
 
   @override
   void initState() {
     super.initState();
-    _updateLocalRating(widget.post.postRating ?? 0.0);
+    _updateStarFromAPI(widget.post.postRating ?? 0.0);
     _localCommentCount = widget.post.commentsCount ?? 0;
     _commentString = widget.post.content ?? "";
   }
@@ -45,9 +46,7 @@ class _PostCardState extends State<PostCard> {
   void didUpdateWidget(PostCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.post.postRating != widget.post.postRating) {
-      setState(() {
-        _updateLocalRating(widget.post.postRating ?? 0.0);
-      });
+      setState(() => _updateStarFromAPI(widget.post.postRating ?? 0.0));
     }
     if (oldWidget.post.commentsCount != widget.post.commentsCount) {
       _localCommentCount = widget.post.commentsCount ?? 0;
@@ -57,68 +56,75 @@ class _PostCardState extends State<PostCard> {
     }
   }
 
-  /// Converts API rating to local raw rating (0.0–1.0)
-  void _updateLocalRating(double apiRating) {
-    // Case 1: API sends stars (1–5)
-    if (apiRating >= 1.0 && apiRating <= 5.0) {
-      _localRawRating = (apiRating * PER_STAR_VALUE).clamp(0.0, MAX_RATING);
-      _displayAccumulator = _localRawRating.toListDisplay();
-    }
-    // Case 2: API sends raw cumulative (0.0–1.0, e.g. 0.12)
-    else {
-      _localRawRating = apiRating.clamp(0.0, MAX_RATING);
-      _displayAccumulator = _localRawRating; // ✅ keep 0.12 as-is
-    }
+  /// Convert API cumulative raw rating to display points
+  /// API: 1.0 = 5 stars, 2.0 = 10 stars, etc.
+  /// Display: Show only portion out of 100 points (max 5 stars)
+  void _updateStarFromAPI(double apiRawRating) {
+    // Store backend rating (0.0–1.0)
+    _apiRawRating = apiRawRating;
+
+    // Calculate 0–5 star value for StarRating widget
+    _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
+
+    setState(() {}); // refresh UI
   }
 
-  void _handleCommentSubmitted(String comment) {
-    if (comment.trim().isEmpty) return;
-    widget.onCommentSubmitted?.call(comment);
-    setState(() {
-      _localCommentCount += 1;
-    });
-  }
+  double _apiRawRating = 0.0; // backend rating (0.0-1.0)
 
-  double get _displayRating => _displayAccumulator;
-
-  void _handleRatingSubmitted(double starRating) async {
+  /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
+  /// Convert dialog star rating (1-5) to raw value (0.2-1.0) and submit to API
+  void _handleRatingSubmitted(double dialogStars) async {
     if (widget.loading == true) return;
 
-    // Convert star selection → raw value (0.2–1.0)
-    final newRaw = starRating * PER_STAR_VALUE;
+    final previousRawRating = _apiRawRating;
 
-    // Convert star selection → display value (0.02–0.10)
-    final newDisplay = starRating / 5.0 * 0.10;
+    // Convert selected stars (1-5) to raw (0.2-1.0)
+    final selectedRaw = dialogStars * RAW_PER_STAR;
 
-    setState(() {
-      // ✅ Cumulative totals
-      _displayAccumulator = (_displayAccumulator + newDisplay);
-      _localRawRating = (_localRawRating + newRaw).clamp(0.0, double.infinity);
-    });
+    // If the user has already rated, we want to update their rating instead of adding
+    if (widget.post.isRated == true && widget.post.postRating != null) {
+      // Subtract previous user rating from total and add new
+      _apiRawRating = (_apiRawRating - widget.post.postRating! + selectedRaw)
+          .clamp(0.0, MAX_POINTS * RAW_PER_STAR / POINTS_PER_STAR);
+    } else {
+      // First time rating
+      _apiRawRating = (_apiRawRating + selectedRaw).clamp(0.0, 1.0);
+    }
+
+    // Update star value for UI
+    _starValue = (_apiRawRating / RAW_PER_STAR).clamp(0.0, 5.0);
+
+    setState(() {});
 
     try {
       if (widget.onRatingSubmitted != null) {
-        // Send cumulative raw value if you want total rating
-        // await widget.onRatingSubmitted!(_localRawRating);
-        await widget.onRatingSubmitted!(newRaw);
+        // Send selected raw rating to API
+        await widget.onRatingSubmitted!(dialogStars);
       }
+
+      // Mark post as rated
+      // widget.post.isRated = true;
+      // widget.post.postRating = selectedRaw;
 
       showToast("Rating submitted successfully!");
     } catch (e) {
-      // Revert cumulative if API fails
-      setState(() {
-        _displayAccumulator = (_displayAccumulator - newDisplay);
-        _localRawRating = (_localRawRating - newRaw).clamp(0.0, 1.0);
-      });
+      // revert on error
+      _apiRawRating = previousRawRating;
+      _starValue = previousRawRating / RAW_PER_STAR;
+      setState(() {});
       showToast("Failed to submit rating. Try again.");
     }
   }
 
+  int get _displayPoints => _totalPoints;
+
+  // double get _starValue => (_totalPoints / POINTS_PER_STAR).clamp(0.0, 5.0);
+  double _starValue = 0.0; // 0-5 stars
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        /// Profile Section
+        // Profile Section
         InkWell(
           onTap: widget.onTap,
           child: Padding(
@@ -178,18 +184,18 @@ class _PostCardState extends State<PostCard> {
           ),
         ),
 
-        /// Post Media
+        // Post Media
         buildMedia(context, widget.post, widget.onTapPost),
 
         10.ph.spaceVertical,
 
-        /// Rating & Comment Row
+        // Rating & Comment Row
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              /// Rating Section
+              // Rating Section
               InkWell(
                 onTap: () async {
                   if (widget.loading == true) return;
@@ -201,37 +207,35 @@ class _PostCardState extends State<PostCard> {
 
                   final selectedRating = await showRatingDialog(
                     context,
-                    _localRawRating,
+                    _localRawRating ?? 0.0,
                     loading: widget.loading,
                     onSubmit: () {},
                   );
 
-                  print("selected rate1---- ${selectedRating! / 0.2}");
-                  print(
-                    "selected rate2---- ${selectedRating.toDouble() / 0.2}",
-                  );
-                  _handleRatingSubmitted(selectedRating.toDouble() / 0.2);
+                  if (selectedRating != null) {
+                    // selectedRating is 1-5 stars from dialog
+                    _handleRatingSubmitted(selectedRating.toDouble());
+                  }
                 },
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        // Use StarRating widget with internal raw value
                         StarRating(
-                          rating: _displayRating,
+                          rating: _starValue, // use 0-5 stars including partial
+                          activeColor: ColorRes.primaryColor,
                           inactiveColor: ColorRes.primaryColor,
                         ),
-                        10.pw.spaceHorizontal,
-                        // Display value: shows 0.02, 0.04, 0.06, 0.08, 0.10
+                        const SizedBox(width: 10),
                         Text(
-                          (_displayRating).toStringAsFixed(2),
-                          // widget.post.postRating!.addStarRating(_displayRating).toString(),
+                          _apiRawRating.toStringAsFixed(1),
+                          // shows backend raw value like 1.0
                           style: styleW700S16,
                         ),
                       ],
                     ),
-                    if (_localRawRating == 0)
+                    if (_totalPoints == 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 5),
                         child: Text(
@@ -261,6 +265,7 @@ class _PostCardState extends State<PostCard> {
                       showLoader: true,
                       resetData: true,
                     );
+
                     await openCustomDraggableBottomSheet(
                       context,
                       title: context.l10n?.comments ?? "Comments",
@@ -271,9 +276,7 @@ class _PostCardState extends State<PostCard> {
                             return CommentsWidget(
                               post: widget.post,
                               comments: provider.commentListResponse,
-                              onCommentSubmitted: (val) {
-                                _handleCommentSubmitted(val);
-                              },
+                              onCommentSubmitted: _handleCommentSubmitted,
                             );
                           },
                         ),
@@ -306,6 +309,14 @@ class _PostCardState extends State<PostCard> {
         10.ph.spaceVertical,
       ],
     );
+  }
+
+  void _handleCommentSubmitted(String comment) {
+    if (comment.trim().isEmpty) return;
+    widget.onCommentSubmitted?.call(comment);
+    setState(() {
+      _localCommentCount += 1;
+    });
   }
 
   Widget buildMedia(
@@ -369,38 +380,3 @@ class _PostCardState extends State<PostCard> {
     return EndPoints.domain + userId!.profile!.profileImage!.toBackslashPath();
   }
 }
-
-/*
-COMPLETE RATING FLOW:
-
-1. Initial State (No Rating):
-   - _localRawRating = 0.0
-   - _displayRating = 0.0 / 10 = 0.00
-   - Stars shown: ☆☆☆☆☆
-
-2. User Selects 5 Stars in Dialog:
-   - Dialog returns: 5.0
-   - _handleRatingSubmitted(5.0) called
-   - Conversion: 5.0 × 0.2 = 1.0 (internal raw)
-   - Update: _localRawRating = 0.0 + 1.0 = 1.0
-   - Display: 1.0 / 10 = 0.10 ✓
-   - Stars shown: ⭐⭐⭐⭐⭐
-   - API receives: 1.0
-
-3. Second User Rates 3 Stars (Cumulative):
-   - Dialog returns: 3.0
-   - Conversion: 3.0 × 0.2 = 0.6
-   - Update: _localRawRating = 1.0 + 0.6 = 1.0 (clamped)
-   - Display: 1.0 / 10 = 0.10 ✓
-   - Stars shown: ⭐⭐⭐⭐⭐
-   - API receives: 0.6
-
-VALUE TABLE:
-Stars | Internal | Display | API Sends
-------|----------|---------|----------
-1 ⭐   | 0.2      | 0.02    | 0.2
-2 ⭐⭐  | 0.4      | 0.04    | 0.4
-3 ⭐⭐⭐ | 0.6      | 0.06    | 0.6
-4 ⭐⭐⭐⭐ | 0.8    | 0.08    | 0.8
-5 ⭐⭐⭐⭐⭐ | 1.0  | 0.10    | 1.0
-*/

@@ -7,8 +7,9 @@ Future<double?> showRatingDialog(
   bool? loading,
   bool? isProfile = false,
 }) async {
-  double selectedRating = 0; // ✅ Start with all stars unfilled
-  const double perStarValue = 0.2; // same as your StarRatingWidget
+  double selectedRating = 0; // Start with all stars unfilled
+  const double perStarValue = 0.2; // 1 star = 0.2 raw value
+
   final result = await showDialog<double?>(
     context: context,
     barrierDismissible: false,
@@ -62,21 +63,23 @@ Future<double?> showRatingDialog(
                       const SizedBox(height: 20),
                       StarRatingWidget(
                         rating: 0,
-                        // always unfilled initially
+                        // Always unfilled initially
                         size: 30.0,
                         activeColor: ColorRes.primaryColor,
-                        inactiveColor: ColorRes.primaryColor.withValues(alpha: 0.3),
+                        inactiveColor: ColorRes.primaryColor.withValues(
+                          alpha: 0.3,
+                        ),
                         onRatingChanged: (rating) {
                           setDialogState(() {
-                            selectedRating = rating; // update selected rating
+                            selectedRating =
+                                rating; // Store raw value (0.2, 0.4, etc.)
                           });
                         },
                       ),
                       const SizedBox(height: 15),
-
                       Text(
                         selectedRating > 0
-                            ? 'Selected: ${(selectedRating / perStarValue).round()}'
+                            ? 'Selected: ${(selectedRating / perStarValue).round()} ${(selectedRating / perStarValue).round() == 1 ? 'star' : 'stars'}'
                             : 'Tap stars to rate',
                         style:
                             selectedRating > 0
@@ -87,49 +90,6 @@ Future<double?> showRatingDialog(
                       ),
                     ],
                   ),
-                  /*Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (postRating > 0) ...[
-                        Text(
-                          "Current Rating: ${postRating.toStringAsFixed(2)}",
-                          style: styleW400S14.copyWith(color: ColorRes.grey),
-                        ),
-                        const SizedBox(height: 15),
-                      ],
-                      const SizedBox(height: 20),
-
-                      /// ⭐ Use your custom StarRatingWidget
-                      StarRatingWidget(
-                        rating: 0,
-                        // ✅ Always show unfilled stars initially
-                        size: 30.0,
-                        activeColor: ColorRes.primaryColor,
-                        inactiveColor: ColorRes.primaryColor.withOpacity(0.3),
-                        onRatingChanged: (rating) {
-                          print("rating==============${rating}");
-                          setDialogState(() {
-                            selectedRating = rating; // update selection
-                          });
-                        },
-                      ),
-
-                      const SizedBox(height: 15),
-                      if (selectedRating > 0) ...[
-                        Text(
-                          'Selected: ${selectedRating.toStringAsFixed(2)}',
-                          style: styleW500S14.copyWith(
-                            color: ColorRes.primaryColor,
-                          ),
-                        ),
-                      ] else ...[
-                        Text(
-                          'Tap stars to rate',
-                          style: styleW400S13.copyWith(color: ColorRes.grey),
-                        ),
-                      ],
-                    ],
-                  )*/
                 ),
                 actions: [
                   Center(
@@ -144,9 +104,13 @@ Future<double?> showRatingDialog(
                             loading == true || selectedRating == 0
                                 ? null
                                 : () {
-                          var temp = (selectedRating / perStarValue).round();
-                                  Navigator.of(context).pop(selectedRating);
-                                  // Navigator.of(context).pop((selectedRating / perStarValue).round());
+                                  // Convert raw rating (0.2-1.0) to star count (1-5)
+                                  double starCount =
+                                      (selectedRating / perStarValue);
+
+                                  // Return star count (1, 2, 3, 4, 5)
+                                  Navigator.of(context).pop(starCount);
+
                                   if (onSubmit != null) onSubmit();
                                 },
                         title:

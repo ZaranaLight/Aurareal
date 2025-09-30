@@ -22,8 +22,6 @@ class RatingProfileUserModel {
   final String? country;
   final bool? isCurrent;
   final double? distance;
-
-  // Newly added fields
   final String? otp;
   final bool? isRated;
   final String? googleId;
@@ -55,6 +53,79 @@ class RatingProfileUserModel {
     this.googleId,
   });
 
+  factory RatingProfileUserModel.fromJson(Map<String, dynamic> json) {
+    return RatingProfileUserModel(
+      id: json['_id'] as String?,
+      fullName: json['full_name'] as String?,
+      email: json['email'] as String?,
+      phoneNumber: json['phone_number'] as String?,
+      profile:
+          json['profile'] != null
+              ? Profile.fromJson(json['profile'] as Map<String, dynamic>)
+              : null,
+      isVerified: json['is_verified'] as bool?,
+      status: json['status'] as int?,
+      createdAt: _parseDateTime(json['createdAt']),
+      updatedAt: _parseDateTime(json['updatedAt']),
+      v: json['__v'] as int?,
+      isOtpType: json['is_otp_type'] as String?,
+      isOnline: json['isOnline'] as bool?,
+      deviceToken: json['device_token'],
+      latitude: _parseDouble(json['latitude']),
+      longitude: _parseDouble(json['longitude']),
+      address: json['address'] as String?,
+      city: json['city'] as String?,
+      state: json['state'] as String?,
+      country: json['country'] as String?,
+      isCurrent: json['is_current'] as bool?,
+      distance: _parseDouble(json['distance']),
+      otp: json['otp'] as String?,
+      isRated: json['isRated'] as bool?,
+      googleId: json['googleId'] as String?,
+    );
+  }
+
+  static DateTime? _parseDateTime(dynamic value) {
+    if (value == null) return null;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
+  static double? _parseDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
+  Map<String, dynamic> toJson() => {
+    '_id': id,
+    'full_name': fullName,
+    'email': email,
+    'phone_number': phoneNumber,
+    'profile': profile?.toJson(),
+    'is_verified': isVerified,
+    'status': status,
+    'createdAt': createdAt?.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
+    '__v': v,
+    'is_otp_type': isOtpType,
+    'isOnline': isOnline,
+    'device_token': deviceToken,
+    'latitude': latitude,
+    'longitude': longitude,
+    'address': address,
+    'city': city,
+    'state': state,
+    'country': country,
+    'is_current': isCurrent,
+    'distance': distance,
+    'otp': otp,
+    'isRated': isRated,
+    'googleId': googleId,
+  };
+
+  // =================== CopyWith ===================
   RatingProfileUserModel copyWith({
     String? id,
     String? fullName,
@@ -80,106 +151,33 @@ class RatingProfileUserModel {
     String? otp,
     bool? isRated,
     String? googleId,
-  }) =>
-      RatingProfileUserModel(
-        id: id ?? this.id,
-        fullName: fullName ?? this.fullName,
-        email: email ?? this.email,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
-        profile: profile ?? this.profile,
-        isVerified: isVerified ?? this.isVerified,
-        status: status ?? this.status,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        v: v ?? this.v,
-        isOtpType: isOtpType ?? this.isOtpType,
-        isOnline: isOnline ?? this.isOnline,
-        deviceToken: deviceToken ?? this.deviceToken,
-        latitude: latitude ?? this.latitude,
-        longitude: longitude ?? this.longitude,
-        address: address ?? this.address,
-        city: city ?? this.city,
-        state: state ?? this.state,
-        country: country ?? this.country,
-        isCurrent: isCurrent ?? this.isCurrent,
-        distance: distance ?? this.distance,
-        otp: otp ?? this.otp,
-        isRated: isRated ?? this.isRated,
-        googleId: googleId ?? this.googleId,
-      );
-
-  factory RatingProfileUserModel.fromJson(Map<String, dynamic> json) {
+  }) {
     return RatingProfileUserModel(
-      id: json['_id'] as String?,
-      fullName: json['full_name'] as String?,
-      email: json['email'] as String?,
-      phoneNumber: json['phone_number'] as String?,
-      profile:
-      json['profile'] != null ? Profile.fromJson(json['profile']) : null,
-      isVerified: json['is_verified'] as bool?,
-      status: json['status'] as int?,
-      createdAt:
-      json['createdAt'] != null ? _parseDateTime(json['createdAt']) : null,
-      updatedAt:
-      json['updatedAt'] != null ? _parseDateTime(json['updatedAt']) : null,
-      v: json['__v'] as int?,
-      isOtpType: json['is_otp_type'] as String?,
-      isOnline: json['isOnline'] as bool?,
-      deviceToken: json['device_token'],
-      latitude: (json['latitude'] as num?)?.toDouble(),
-      longitude: (json['longitude'] as num?)?.toDouble(),
-      address: json['address'] as String?,
-      city: json['city'] as String?,
-      state: json['state'] as String?,
-      country: json['country'] as String?,
-      isCurrent: json['is_current'] as bool?,
-      distance: json['distance'] != null
-          ? (json['distance'] as num).toDouble()
-          : null,
-      otp: json['otp'] as String?,
-      isRated: json['isRated'] as bool?,
-      googleId: json['googleId'] as String?,
+      id: id ?? this.id,
+      fullName: fullName ?? this.fullName,
+      email: email ?? this.email,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      profile: profile ?? this.profile,
+      isVerified: isVerified ?? this.isVerified,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      v: v ?? this.v,
+      isOtpType: isOtpType ?? this.isOtpType,
+      isOnline: isOnline ?? this.isOnline,
+      deviceToken: deviceToken ?? this.deviceToken,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      address: address ?? this.address,
+      city: city ?? this.city,
+      state: state ?? this.state,
+      country: country ?? this.country,
+      isCurrent: isCurrent ?? this.isCurrent,
+      distance: distance ?? this.distance,
+      otp: otp ?? this.otp,
+      isRated: isRated ?? this.isRated,
+      googleId: googleId ?? this.googleId,
     );
-  }
-
-  static DateTime? _parseDateTime(dynamic value) {
-    try {
-      if (value is String && value.isNotEmpty) {
-        return DateTime.tryParse(value);
-      }
-    } catch (e) {
-      print('Error parsing DateTime: $e');
-    }
-    return null;
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'full_name': fullName,
-      'email': email,
-      'phone_number': phoneNumber,
-      'profile': profile?.toJson(),
-      'is_verified': isVerified,
-      'status': status,
-      'createdAt': createdAt?.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
-      '__v': v,
-      'is_otp_type': isOtpType,
-      'isOnline': isOnline,
-      'device_token': deviceToken,
-      'latitude': latitude,
-      'longitude': longitude,
-      'address': address,
-      'city': city,
-      'state': state,
-      'country': country,
-      'is_current': isCurrent,
-      'distance': distance,
-      'otp': otp,
-      'isRated': isRated,
-      'googleId': googleId,
-    };
   }
 
   // Helper getters
@@ -202,8 +200,6 @@ class RatingProfileUserModel {
   String get profileImageUrl => profile?.profileImage ?? '';
 
   String get username => profile?.username ?? '';
-
-  double get ratingsAverage => profile?.ratingsAvg ?? 0.0;
 
   int get followingCount => profile?.followingCount ?? 0;
 

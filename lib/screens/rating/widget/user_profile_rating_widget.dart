@@ -35,7 +35,7 @@ class UserProfileRatingWidget extends StatelessWidget {
                       borderRadius: 30,
                       title: context.l10n?.sendRating ?? "Send Rating",
                       customChild: StarRatingWidget(
-                        rating: user?.ratingsAverage ?? 0.0,
+                        rating: user?.profile?.ratingsAvg ?? 0.0,
                         activeColor: ColorRes.primaryColor,
                         inactiveColor: ColorRes.primaryColor,
                         size: 37,
@@ -57,7 +57,7 @@ class UserProfileRatingWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.displayName ?? "Unknown",
+                          user?.fullName ?? "Unknown",
                           overflow: TextOverflow.ellipsis,
                           maxLines: 2,
                           style: styleW700S20.copyWith(
@@ -72,7 +72,7 @@ class UserProfileRatingWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
-                              "(${(user?.ratingsAverage ?? 0).toStringAsFixed(2)}/10)",
+                              "(${(user?.profile?.ratingsAvg ?? 0).toStringAsFixed(2)}/10)",
                               style: styleW700S10.copyWith(
                                 color: ColorRes.primaryColor,
                               ),
@@ -80,7 +80,8 @@ class UserProfileRatingWidget extends StatelessWidget {
                             6.pw.spaceHorizontal,
                             StarRatingWidget(
                               rating:
-                                  (user?.ratingsAverage ?? 0.0).toDialogRaw(),
+                                  (user?.profile?.ratingsAvg ?? 0.0)
+                                      .toDialogRaw(),
                               size: 10,
                               space: 8,
                               activeColor: ColorRes.yellowColor,
@@ -88,7 +89,7 @@ class UserProfileRatingWidget extends StatelessWidget {
                             ),
                             6.pw.spaceHorizontal,
                             Text(
-                              "${user?.ratingsAverage.toStringAsFixed(2)}",
+                              "${user?.profile?.ratingsAvg?.toStringAsFixed(2)}",
                               style: styleW700S10.copyWith(
                                 color: ColorRes.primaryColor,
                               ),

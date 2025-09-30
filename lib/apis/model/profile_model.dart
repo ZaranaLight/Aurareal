@@ -35,6 +35,44 @@ class Profile {
     this.lastSeen, // Added last_seen field
   });
 
+  Profile copyWith({
+    String? username,
+    String? fullName,
+    String? phoneNumber,
+    String? profileImage,
+    String? email,
+    String? bio,
+    int? followersCount,
+    int? followingCount,
+    int? totalPosts,
+    double? ratingsAvg,
+    String? dateOfBirth,
+    int? gender,
+    String? website,
+    String? lastSeen,
+    bool? is_following,
+    bool? isOnline,
+  }) {
+    return Profile(
+      username: username ?? this.username,
+      fullName: fullName ?? this.fullName,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      profileImage: profileImage ?? this.profileImage,
+      email: email ?? this.email,
+      bio: bio ?? this.bio,
+      followersCount: followersCount ?? this.followersCount,
+      followingCount: followingCount ?? this.followingCount,
+      totalPosts: totalPosts ?? this.totalPosts,
+      ratingsAvg: ratingsAvg ?? this.ratingsAvg,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      gender: gender ?? this.gender,
+      website: website ?? this.website,
+      lastSeen: lastSeen ?? this.lastSeen,
+      is_following: is_following ?? this.is_following,
+      isOnline: isOnline ?? this.isOnline,
+    );
+  }
+
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
     username: json['username'] as String?,
     fullName: json['full_name'] as String?,
@@ -45,16 +83,15 @@ class Profile {
     followersCount: json['followers_count'] as int?,
     followingCount: json['following_count'] as int?,
     totalPosts: json['total_posts'] as int?,
-    ratingsAvg:
-        (json['ratings_avg'] is int
-            ? (json['ratings_avg'] as int).toDouble()
-            : json['ratings_avg'] as double?),
+    ratingsAvg: (json['ratings_avg'] is int
+        ? (json['ratings_avg'] as int).toDouble()
+        : json['ratings_avg'] as double?),
     dateOfBirth: json['date_of_birth'] as String?,
     gender: json['gender'] as int?,
     website: json['website'] as String?,
     is_following: json['is_following'] as bool?,
     isOnline: json['isOnline'] as bool? ?? json['is_online'] as bool?,
-    lastSeen: json['last_seen'] as String?, // Added last_seen field
+    lastSeen: json['last_seen'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -73,6 +110,6 @@ class Profile {
     'website': website,
     'is_following': is_following,
     'isOnline': isOnline,
-    'last_seen': lastSeen, // Added last_seen field
+    'last_seen': lastSeen,
   };
 }
