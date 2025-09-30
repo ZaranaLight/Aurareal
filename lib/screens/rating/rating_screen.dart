@@ -331,8 +331,13 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
                           InkWell(
                             borderRadius: BorderRadius.circular(50.pw),
                             onTap: () {
-                              print("tourch vcamreta---------");
-                              provider.toggleTorch();
+                              if (provider.isTorchAvailable) {
+                                provider.toggleTorch();
+                              } else {
+                                showCustomToast(
+                                  "Flashlight not available on this device",
+                                );
+                              }
                             },
                             child: Container(
                               width: 60,

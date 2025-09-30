@@ -15,6 +15,7 @@ class RatingProvider extends ChangeNotifier {
 
   init() async {
     await _loadMapDataInBackground();
+    await initializeTorch();
   }
 
   ///====================== Profile Rating Map Section =========================
@@ -122,6 +123,7 @@ class RatingProvider extends ChangeNotifier {
   }
 
   /// create Custom Marker
+  /// create Custom Marker
   Future<BitmapDescriptor> _createCustomMarker(
     RatingProfileUserModel user, {
     double size = 70.0,
@@ -135,22 +137,25 @@ class RatingProvider extends ChangeNotifier {
       const double badgeHeight = 20.0;
       const double badgeWidth = 40.0;
 
-      // Draw white circular border background
       final center = Offset(size / 2, size / 2);
       final radius = size / 2;
-      canvas.drawCircle(center, radius, paint..color = Colors.white);
 
-      // Draw primary color circle (inner border)
+      // === Always draw border first ===
+      canvas.drawCircle(
+        center,
+        radius,
+        paint..color = Colors.white,
+      ); // outer white border
       canvas.drawCircle(
         center,
         radius - borderWidth / 2,
         paint..color = ColorRes.primaryColor,
-      );
+      ); // inner border
 
-      // Load user profile image - use app logo as fallback
-      ui.Image profileImage;
-      bool usingAppLogo = false;
+      bool hasProfileImage = false;
+      ui.Image? profileImage;
 
+      // === Try to load profile image ===
       if (user.profile?.profileImage != null) {
         try {
           final url =
@@ -160,52 +165,61 @@ class RatingProvider extends ChangeNotifier {
             final codec = await ui.instantiateImageCodec(response.bodyBytes);
             final frame = await codec.getNextFrame();
             profileImage = frame.image;
-          } else {
-            // If image load fails, use app logo
-            profileImage = await _loadAppLogoAsUiImage();
-            usingAppLogo = true;
+            hasProfileImage = true;
           }
-        } catch (e) {
-          print("Failed to load profile image: $e");
-          // Use app logo if any error occurs
-          profileImage = await _loadAppLogoAsUiImage();
-          usingAppLogo = true;
+        } catch (_) {
+          hasProfileImage = false;
         }
+      }
+
+      if (hasProfileImage && profileImage != null) {
+        // === Clip + draw profile image ===
+        canvas.save();
+        final clipPath =
+            Path()..addOval(
+              Rect.fromCircle(center: center, radius: radius - borderWidth),
+            );
+        canvas.clipPath(clipPath);
+
+        final srcRect = Rect.fromLTWH(
+          0,
+          0,
+          profileImage.width.toDouble(),
+          profileImage.height.toDouble(),
+        );
+        final dstRect = Rect.fromCircle(
+          center: center,
+          radius: radius - borderWidth,
+        );
+        canvas.drawImageRect(profileImage, srcRect, dstRect, paint);
+        canvas.restore();
       } else {
-        // If no profile image available, use app logo
-        profileImage = await _loadAppLogoAsUiImage();
-        usingAppLogo = true;
+        // === Draw First Letter fallback ===
+        final fallbackText =
+            (user.fullName?.isNotEmpty == true)
+                ? user.fullName!.trim()[0].toUpperCase()
+                : "?";
+
+        final textPainter = TextPainter(
+          text: TextSpan(
+            text: fallbackText,
+            style: styleW700S18.copyWith(color: ColorRes.white),
+          ),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+        );
+
+        textPainter.layout();
+        textPainter.paint(
+          canvas,
+          Offset(
+            center.dx - textPainter.width / 2,
+            center.dy - textPainter.height / 2,
+          ),
+        );
       }
 
-      // If using app logo, don't draw the primary color border
-      if (usingAppLogo) {
-        // Redraw the white background to cover the primary color border
-        canvas.drawCircle(center, radius, paint..color = Colors.white);
-      }
-
-      // Clip profile image into circle
-      canvas.save();
-      final clipPath =
-          Path()..addOval(
-            Rect.fromCircle(center: center, radius: radius - borderWidth),
-          );
-      canvas.clipPath(clipPath);
-
-      // Draw profile image (or app logo) inside circle
-      final srcRect = Rect.fromLTWH(
-        0,
-        0,
-        profileImage.width.toDouble(),
-        profileImage.height.toDouble(),
-      );
-      final dstRect = Rect.fromCircle(
-        center: center,
-        radius: radius - borderWidth,
-      );
-      canvas.drawImageRect(profileImage, srcRect, dstRect, paint);
-      canvas.restore();
-
-      // Draw rating badge (white rounded rectangle)
+      // === Rating badge ===
       final badgeRect = RRect.fromRectAndRadius(
         Rect.fromLTWH(
           (size - badgeWidth) / 2,
@@ -217,8 +231,7 @@ class RatingProvider extends ChangeNotifier {
       );
       canvas.drawRRect(badgeRect, paint..color = Colors.white);
 
-      // Draw rating text in primary color
-      final textPainter = TextPainter(
+      final ratingPainter = TextPainter(
         text: TextSpan(
           text: user.ratingsAverage.toStringAsFixed(1),
           style: TextStyle(
@@ -229,16 +242,16 @@ class RatingProvider extends ChangeNotifier {
         ),
         textDirection: TextDirection.ltr,
       );
-      textPainter.layout();
-      textPainter.paint(
+      ratingPainter.layout();
+      ratingPainter.paint(
         canvas,
         Offset(
-          (size - textPainter.width) / 2,
-          size - badgeHeight - 4 + (badgeHeight - textPainter.height) / 2,
+          (size - ratingPainter.width) / 2,
+          size - badgeHeight - 4 + (badgeHeight - ratingPainter.height) / 2,
         ),
       );
 
-      // Convert canvas to BitmapDescriptor
+      // === Convert to BitmapDescriptor ===
       final ui.Image markerImage = await pictureRecorder.endRecording().toImage(
         size.toInt(),
         size.toInt(),
@@ -249,26 +262,168 @@ class RatingProvider extends ChangeNotifier {
       return BitmapDescriptor.bytes(byteData!.buffer.asUint8List());
     } catch (e) {
       print('Error creating custom marker: $e');
-      // Fallback to simple app logo marker without primary color
       return await _createSimpleAppLogoMarker();
     }
   }
 
+  // Future<BitmapDescriptor> _createCustomMarker(
+  //   RatingProfileUserModel user, {
+  //   double size = 70.0,
+  // }) async {
+  //   try {
+  //     final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
+  //     final Canvas canvas = Canvas(pictureRecorder);
+  //     final Paint paint = Paint()..isAntiAlias = true;
+  //
+  //     const double borderWidth = 4.0;
+  //     const double badgeHeight = 20.0;
+  //     const double badgeWidth = 40.0;
+  //
+  //     // Draw white circular border background
+  //     final center = Offset(size / 2, size / 2);
+  //     final radius = size / 2;
+  //     canvas.drawCircle(center, radius, paint..color = Colors.white);
+  //
+  //     // Draw primary color circle (inner border)
+  //     canvas.drawCircle(
+  //       center,
+  //       radius - borderWidth / 2,
+  //       paint..color = ColorRes.primaryColor,
+  //     );
+  //
+  //     // Load user profile image - use app logo as fallback
+  //     ui.Image profileImage;
+  //     bool usingAppLogo = false;
+  //
+  //     if (user.profile?.profileImage != null) {
+  //       try {
+  //         final url =
+  //             '${EndPoints.domain}${user.profile!.profileImage!.toBackslashPath()}';
+  //         final response = await http.get(Uri.parse(url));
+  //         if (response.statusCode == 200) {
+  //           final codec = await ui.instantiateImageCodec(response.bodyBytes);
+  //           final frame = await codec.getNextFrame();
+  //           profileImage = frame.image;
+  //         } else {
+  //           // If image load fails, use app logo
+  //           profileImage = await _loadAppLogoAsUiImage();
+  //           usingAppLogo = true;
+  //         }
+  //       } catch (e) {
+  //         print("Failed to load profile image: $e");
+  //         // Use app logo if any error occurs
+  //         profileImage = await _loadAppLogoAsUiImage();
+  //         usingAppLogo = true;
+  //       }
+  //     } else {
+  //       // If no profile image available, use app logo
+  //       profileImage = await _loadAppLogoAsUiImage();
+  //       usingAppLogo = true;
+  //     }
+  //
+  //     // If using app logo, don't draw the primary color border
+  //     if (usingAppLogo) {
+  //       // Redraw the white background to cover the primary color border
+  //       canvas.drawCircle(center, radius, paint..color = Colors.white);
+  //     }
+  //
+  //     // Clip profile image into circle
+  //     canvas.save();
+  //     final clipPath =
+  //         Path()..addOval(
+  //           Rect.fromCircle(center: center, radius: radius - borderWidth),
+  //         );
+  //     canvas.clipPath(clipPath);
+  //
+  //     // Draw profile image (or app logo) inside circle
+  //     final srcRect = Rect.fromLTWH(
+  //       0,
+  //       0,
+  //       profileImage.width.toDouble(),
+  //       profileImage.height.toDouble(),
+  //     );
+  //     final dstRect = Rect.fromCircle(
+  //       center: center,
+  //       radius: radius - borderWidth,
+  //     );
+  //     canvas.drawImageRect(profileImage, srcRect, dstRect, paint);
+  //     canvas.restore();
+  //
+  //     // Draw rating badge (white rounded rectangle)
+  //     final badgeRect = RRect.fromRectAndRadius(
+  //       Rect.fromLTWH(
+  //         (size - badgeWidth) / 2,
+  //         size - badgeHeight - 4,
+  //         badgeWidth,
+  //         badgeHeight,
+  //       ),
+  //       const Radius.circular(6),
+  //     );
+  //     canvas.drawRRect(badgeRect, paint..color = Colors.white);
+  //
+  //     // Draw rating text in primary color
+  //     final textPainter = TextPainter(
+  //       text: TextSpan(
+  //         text: user.ratingsAverage.toStringAsFixed(1),
+  //         style: TextStyle(
+  //           color: ColorRes.primaryColor,
+  //           fontSize: 12,
+  //           fontWeight: FontWeight.bold,
+  //         ),
+  //       ),
+  //       textDirection: TextDirection.ltr,
+  //     );
+  //     textPainter.layout();
+  //     textPainter.paint(
+  //       canvas,
+  //       Offset(
+  //         (size - textPainter.width) / 2,
+  //         size - badgeHeight - 4 + (badgeHeight - textPainter.height) / 2,
+  //       ),
+  //     );
+  //
+  //     // Convert canvas to BitmapDescriptor
+  //     final ui.Image markerImage = await pictureRecorder.endRecording().toImage(
+  //       size.toInt(),
+  //       size.toInt(),
+  //     );
+  //     final byteData = await markerImage.toByteData(
+  //       format: ui.ImageByteFormat.png,
+  //     );
+  //     return BitmapDescriptor.bytes(byteData!.buffer.asUint8List());
+  //   } catch (e) {
+  //     print('Error creating custom marker: $e');
+  //     // Fallback to simple app logo marker without primary color
+  //     return await _createSimpleAppLogoMarker();
+  //   }
+  // }
+
   /// Helper to load app logo as ui.Image
-  Future<ui.Image> _loadAppLogoAsUiImage() async {
-    try {
-      final byteData = await rootBundle.load(AssetRes.appLogo);
-      final codec = await ui.instantiateImageCodec(
-        byteData.buffer.asUint8List(),
-      );
-      final frame = await codec.getNextFrame();
-      return frame.image;
-    } catch (e) {
-      print('Error loading app logo: $e');
-      // Fallback to a simple white circle
-      return _createSimpleFallbackImage();
-    }
+  Future<ui.Image> _loadAppLogoAsUiImage({int targetWidth = 100}) async {
+    final ByteData data = await rootBundle.load(AssetRes.appLogo);
+    final Uint8List bytes = Uint8List.view(data.buffer);
+    final codec = await ui.instantiateImageCodec(
+      bytes,
+      targetWidth: targetWidth,
+    );
+    final frame = await codec.getNextFrame();
+    return frame.image;
   }
+
+  // Future<ui.Image> _loadAppLogoAsUiImage() async {
+  //   try {
+  //     final byteData = await rootBundle.load(AssetRes.appLogo);
+  //     final codec = await ui.instantiateImageCodec(
+  //       byteData.buffer.asUint8List(),
+  //     );
+  //     final frame = await codec.getNextFrame();
+  //     return frame.image;
+  //   } catch (e) {
+  //     print('Error loading app logo: $e');
+  //     // Fallback to a simple white circle
+  //     return _createSimpleFallbackImage();
+  //   }
+  // }
 
   /// Create a simple white circle as fallback
   Future<ui.Image> _createSimpleFallbackImage() async {
@@ -716,6 +871,12 @@ class RatingProvider extends ChangeNotifier {
       errorMessage = 'Failed to toggle torch: $e';
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    turnOffTorch(); // Make sure torch is off when leaving
+    super.dispose();
   }
 
   /// Turn off torch when switching modes or disposing
