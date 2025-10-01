@@ -112,5 +112,9 @@
   "rateUser": "Rate User",
   "rateThisProfile": "Rate this profile",
   "thisUserHasReceivedAVeryHighRating": "This user has received a very high rating!",
+  "home": "Home",
+  "rating": "Rating",
+  "privateChat": "Private Chat",
+  "setting": "Setting",
   "rateThisPost": "Rate this post"
 }

@@ -74,15 +74,6 @@ class HomeScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 15),
                                     _buildIconButton(AssetRes.warnIcon, () {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            context.l10n?.message ?? "Warning",
-                                          ),
-                                        ),
-                                      );
                                       context.navigator.pushNamed(
                                         NotificationScreen.routeName,
                                       );
@@ -92,6 +83,7 @@ class HomeScreen extends StatelessWidget {
                               ],
                             ),
                           ),
+
                           25.ph.spaceVertical,
                           Expanded(
                             child: Container(

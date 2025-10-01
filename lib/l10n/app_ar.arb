@@ -114,6 +114,10 @@
   "rateThisProfile": "قيِّم هذا الملف الشخصي",
   "rateThisPost": "قيِّم هذا المنشور",
   "thisUserHasReceivedAVeryHighRating": "حصل هذا المستخدم على تقييم مرتفع جدًا!",
+  "home": "الرئيسية",
+  "rating": "التقييم",
+  "privateChat": "دردشة خاصة",
+  "setting": "الإعدادات",
   "@cameraPermissionContent": {
     "description": "رسالة طلب إذن الكاميرا"
   }

@@ -225,8 +225,11 @@ class PostsProvider extends ChangeNotifier {
       if (postIndex != -1) {
         final currentPost = paginationModel!.list![postIndex];
 
+        print(
+          "update rate value --- ${(currentPost.postRating ?? 0.0) + ratingValue}",
+        );
         final updatedPost = currentPost.copyWith(
-          // postRating: (currentPost.postRating ?? 0.0) + ratingValue,
+          postRating: (currentPost.postRating ?? 0.0) + ratingValue,
           // ✅ cumulative
           isRated: true, // optional: track per user only
         );
@@ -428,38 +431,36 @@ class PostsProvider extends ChangeNotifier {
   }) async {
     if (userData == null || userData?.id == null) return;
 
-    // 🔒 Skip API if already rated
     final currentPost = paginationModel?.list?.firstWhere(
       (post) => post.id == postId,
       orElse: () => PostModel(),
     );
     if (currentPost?.isRated == true) {
-      print("⏩ Skipping API new rating, post already rated.");
       return;
     }
 
     print("📥 Incoming UI rating = $rating");
 
-    // Parse directly from UI (0.01–0.10 stays same for API)
     final double listRating = double.tryParse(rating ?? "0.0") ?? 0.0;
 
     print("✅ Final rating to send API = $listRating");
 
     final originalRating = currentPost?.postRating ?? 0.0;
-    print("list rating  api -- ${listRating.toString()}");
-    // _updatePostRatingLocally(postId, listRating.toString());
+    print("list rating  api -- ${originalRating}");
 
     try {
       rateLoader = true;
       notifyListeners();
 
-      print("rating==== ${rating}");
+      print("azs rating==== ${rating}");
       final result = await PostAPI.newRatePostAPI(
         postId: postId.toString(),
         // newRating: listRating.toString(), // ✅ Send as-is (0.01–0.10)
         newRating: rating.toString(), // ✅ Send as-is (0.01–0.10)
       );
 
+      // _updatePostRatingLocally(postId, listRating.toString());
+      print("REsulr============== ${result}");
       if (!result) {
         // _updatePostRatingLocally(postId, originalRating.toString());
       }
@@ -471,7 +472,6 @@ class PostsProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // Future<void> newRatePostAPI(
   //   BuildContext context, {

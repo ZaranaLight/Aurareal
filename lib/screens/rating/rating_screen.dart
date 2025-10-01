@@ -1,4 +1,5 @@
 import 'package:aura_real/aura_real.dart';
+import 'package:aura_real/screens/rating/widget/face_detector_screen.dart';
 import 'package:aura_real/screens/rating/widget/user_profile_rating_widget.dart';
 import 'package:flip_card/flip_card.dart';
 
@@ -52,8 +53,8 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
                 direction: FlipDirection.HORIZONTAL,
                 flipOnTouch: false,
                 controller: provider.flipController,
-                // front: _buildCameraView(context, provider, isArabic),
                 front: _buildCameraView(context, provider, isArabic),
+                // front: FaceDetectionScreen(),
                 back: _buildMapView(context, provider),
               );
             },
