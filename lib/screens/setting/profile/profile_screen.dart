@@ -67,12 +67,43 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(100),
-                            child: CachedImage(
-                              "${EndPoints.domain}${userData?.profile.profileImage}",
-                            ),
+                            child:
+                                provider.selectedImage != null
+                                    ? Image.file(
+                                      provider.selectedImage!,
+                                      width: 164.pw,
+                                      height: 164.ph,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (
+                                        context,
+                                        error,
+                                        stackTrace,
+                                      ) {
+                                        return _buildDefaultImage();
+                                      },
+                                    )
+                                    : CachedImage(
+                                      "${EndPoints.domain}${userData?.profile.profileImage}",
+                                      // "${provider.selectedImage}",
+                                    ),
                           ),
                         ),
 
+                        // Container(
+                        //   width: 164.pw,
+                        //   height: 164.ph,
+                        //   decoration: BoxDecoration(
+                        //     shape: BoxShape.circle,
+                        //     border: Border.all(
+                        //       color: ColorRes.primaryColor.withValues(alpha: 0.3),
+                        //       width: 2,
+                        //     ),
+                        //   ),
+                        //   child: ClipRRect(
+                        //     borderRadius: BorderRadius.circular(100),
+                        //     child: _buildProfileImage(provider),
+                        //   ),
+                        // ),
                         // Edit Icon
                         Positioned(
                           right: 0,
@@ -181,8 +212,11 @@ class ProfileScreen extends StatelessWidget {
 
                   // Email Field
                   AppTextField(
-                    controller: TextEditingController(text: "testdeveloper@smarttechnoc@gmail.com"),
-                    // controller: provider.emailController,
+                    // controller: TextEditingController(
+                    //   text: "testdeveloper@smarttechnoc@gmail.com",
+                    // ),
+                    customPadding: EdgeInsets.zero,
+                    controller: provider.emailController,
                     error: provider.emailError,
                     hintText: context.l10n?.emailAddress ?? "",
                     prefixIcon: Padding(
@@ -234,6 +268,45 @@ class ProfileScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildProfileImage(ProfileProvider provider) {
+    if (provider.selectedImage != null) {
+      // Show selected local image
+      return Image.file(
+        provider.selectedImage!,
+        width: 164.pw,
+        height: 164.ph,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildDefaultImage();
+        },
+      );
+    } else if (provider.profileData?.profileImage != null &&
+        provider.profileData!.profileImage!.isNotEmpty) {
+      // Show existing profile image from server
+      final imageUrl =
+          "${EndPoints.domain}${provider.profileData!.profileImage}";
+      return CachedImage(
+        imageUrl,
+        width: 164.pw,
+        height: 164.ph,
+        fit: BoxFit.cover,
+        errorWidget: _buildDefaultImage(),
+      );
+    } else {
+      // Show default image
+      return _buildDefaultImage();
+    }
+  }
+
+  Widget _buildDefaultImage() {
+    return AssetsImg(
+      imagePath: AssetRes.notificationUserImg,
+      width: 164.pw,
+      height: 164.ph,
+      fit: BoxFit.cover,
     );
   }
 }

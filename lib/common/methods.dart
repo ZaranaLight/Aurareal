@@ -423,3 +423,9 @@ getFCMToken() async {
     debugPrint("Error getting FCM token: $e");
   }
 }
+
+// Helper method to convert timestamp to IST
+DateTime convertToIST(DateTime timestamp) {
+  final utcTime = timestamp.toUtc();
+  return utcTime.add(const Duration(hours: 5, minutes: 30));
+}

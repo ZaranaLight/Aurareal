@@ -137,16 +137,17 @@ class UserProfileRatingWidget extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    SizedBox(
-                      width: 120,
-                      child: SubmitButton2(
-                        height: 45,
-                        raduis: 15,
-                        title: context.l10n?.privateChat ?? "Private Chat",
-                        onTap: onPrivateChat,
-                        icon: AssetRes.msgIcon,
+                    if (userData?.id != user?.id)
+                      SizedBox(
+                        width: 120,
+                        child: SubmitButton2(
+                          height: 45,
+                          raduis: 15,
+                          title: context.l10n?.privateChat ?? "Private Chat",
+                          onTap: onPrivateChat,
+                          icon: AssetRes.msgIcon,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

@@ -189,6 +189,8 @@ class _MessageScreenState extends State<MessageScreen> {
       title: Consumer<MessageProvider>(
         builder: (context, messageProvider, child) {
           final user = messageProvider.currentUser ?? widget.chatUser;
+          print("user.avatarUrl=== ${user.avatarUrl}");
+
           return Row(
             children: [
               Stack(
@@ -197,7 +199,7 @@ class _MessageScreenState extends State<MessageScreen> {
                     radius: 20,
                     backgroundImage:
                         user.avatarUrl != null && user.avatarUrl!.isNotEmpty
-                            ? NetworkImage(user.avatarUrl!)
+                            ? NetworkImage(EndPoints.domain + user.avatarUrl!)
                             : null,
                     backgroundColor: Colors.grey[300],
                     child:

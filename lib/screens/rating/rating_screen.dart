@@ -608,9 +608,10 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
                             Container(
                               decoration: BoxDecoration(
                                 color: ColorRes.lightBlue,
-                                borderRadius: BorderRadius.circular(25),
+                                borderRadius: BorderRadius.circular(8),
                                 // border: Border.all(
-                                //   color: ColorRes.primaryColor,
+                                //   color: ColorRes.transparent,
+                                //   width: 2,
                                 // ),
                                 boxShadow: [
                                   BoxShadow(

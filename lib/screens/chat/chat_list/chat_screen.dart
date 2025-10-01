@@ -190,10 +190,10 @@ class _ChatScreenState extends State<ChatScreen> {
             Stack(
               children: [
                 Container(
-                  height: 70.pw,
-                  width: 70.ph,
+                  height: 70.ph,
+                  width: 70.pw,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24.pw),
                     border: Border.all(
                       color:
                           avatarUrl.isEmpty

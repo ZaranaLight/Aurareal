@@ -435,9 +435,7 @@ class MessageProvider extends ChangeNotifier {
     }
   }
 
-  // Add these methods to your MessageProvider class
-
-  // New method to handle incoming read receipts from socket
+  /// New method to handle incoming read receipts from socket
   void handleMessageRead(dynamic data) {
     debugPrint("📖 Handling message read receipt: $data");
 
@@ -566,42 +564,42 @@ class MessageProvider extends ChangeNotifier {
 
   // Update this method in your MessageProvider class
 
-  String formatMessageTime(DateTime timestamp) {
-    // Convert UTC timestamp to Indian Standard Time
-    final istTime = convertToIndianTime(timestamp);
-    final now = getCurrentIndianTime();
-
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    final messageDate = DateTime(istTime.year, istTime.month, istTime.day);
-
-    if (messageDate == today) {
-      // Today - show time in 12-hour format
-      int hour = istTime.hour;
-      String period = 'AM';
-
-      if (hour == 0) {
-        hour = 12; // Midnight
-      } else if (hour == 12) {
-        period = 'PM'; // Noon
-      } else if (hour > 12) {
-        hour = hour - 12; // Afternoon/Evening
-        period = 'PM';
-      }
-
-      final minute = istTime.minute.toString().padLeft(2, '0');
-      return "$hour:$minute $period";
-    }
-
-    if (messageDate == yesterday) {
-      return "Yesterday";
-    }
-
-    // For older messages, show date
-    return "${istTime.day.toString().padLeft(2, '0')}/"
-        "${istTime.month.toString().padLeft(2, '0')}/"
-        "${istTime.year}";
-  }
+  // String formatMessageTime(DateTime timestamp) {
+  //   // Convert UTC timestamp to Indian Standard Time
+  //   final istTime = convertToIndianTime(timestamp);
+  //   final now = getCurrentIndianTime();
+  //
+  //   final today = DateTime(now.year, now.month, now.day);
+  //   final yesterday = today.subtract(const Duration(days: 1));
+  //   final messageDate = DateTime(istTime.year, istTime.month, istTime.day);
+  //
+  //   if (messageDate == today) {
+  //     // Today - show time in 12-hour format
+  //     int hour = istTime.hour;
+  //     String period = 'AM';
+  //
+  //     if (hour == 0) {
+  //       hour = 12; // Midnight
+  //     } else if (hour == 12) {
+  //       period = 'PM'; // Noon
+  //     } else if (hour > 12) {
+  //       hour = hour - 12; // Afternoon/Evening
+  //       period = 'PM';
+  //     }
+  //
+  //     final minute = istTime.minute.toString().padLeft(2, '0');
+  //     return "$hour:$minute $period";
+  //   }
+  //
+  //   if (messageDate == yesterday) {
+  //     return "Yesterday";
+  //   }
+  //
+  //   // For older messages, show date
+  //   return "${istTime.day.toString().padLeft(2, '0')}/"
+  //       "${istTime.month.toString().padLeft(2, '0')}/"
+  //       "${istTime.year}";
+  // }
 
   // Add these helper methods to your MessageProvider class
   DateTime convertToIndianTime(DateTime utcTime) {
@@ -613,41 +611,41 @@ class MessageProvider extends ChangeNotifier {
     return convertToIndianTime(DateTime.now().toUtc());
   }
 
-  // String formatMessageTime(DateTime timestamp) {
-  //   final now = DateTime.now();
-  //   final today = DateTime(now.year, now.month, now.day);
-  //   final yesterday = today.subtract(const Duration(days: 1));
-  //   final messageDate = DateTime(
-  //     timestamp.year,
-  //     timestamp.month,
-  //     timestamp.day,
-  //   );
-  //
-  //   if (messageDate == today) {
-  //     // Use 24-hour format to avoid AM/PM confusion
-  //     final hour = timestamp.hour;
-  //     final minute = timestamp.minute.toString().padLeft(2, '0');
-  //
-  //     // Convert to 12-hour format properly
-  //     if (hour == 0) {
-  //       return "12:$minute AM";
-  //     } else if (hour < 12) {
-  //       return "$hour:$minute AM";
-  //     } else if (hour == 12) {
-  //       return "12:$minute PM";
-  //     } else {
-  //       return "${hour - 12}:$minute PM";
-  //     }
-  //   }
-  //
-  //   if (messageDate == yesterday) {
-  //     return "Yesterday";
-  //   }
-  //
-  //   return "${timestamp.day.toString().padLeft(2, '0')}/"
-  //       "${timestamp.month.toString().padLeft(2, '0')}/"
-  //       "${timestamp.year}";
-  // }
+  String formatMessageTime(DateTime timestamp) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final messageDate = DateTime(
+      timestamp.year,
+      timestamp.month,
+      timestamp.day,
+    );
+
+    if (messageDate == today) {
+      // Use 24-hour format to avoid AM/PM confusion
+      final hour = timestamp.hour;
+      final minute = timestamp.minute.toString().padLeft(2, '0');
+
+      // Convert to 12-hour format properly
+      if (hour == 0) {
+        return "12:$minute AM";
+      } else if (hour < 12) {
+        return "$hour:$minute AM";
+      } else if (hour == 12) {
+        return "12:$minute PM";
+      } else {
+        return "${hour - 12}:$minute PM";
+      }
+    }
+
+    if (messageDate == yesterday) {
+      return "Yesterday";
+    }
+
+    return "${timestamp.day.toString().padLeft(2, '0')}/"
+        "${timestamp.month.toString().padLeft(2, '0')}/"
+        "${timestamp.year}";
+  }
 
   IconData getStatusIcon(MessageStatus status) {
     switch (status) {

@@ -446,6 +446,7 @@ class PostsProvider extends ChangeNotifier {
     print("✅ Final rating to send API = $listRating");
 
     final originalRating = currentPost?.postRating ?? 0.0;
+    print("list rating  api -- ${listRating.toString()}");
     // _updatePostRatingLocally(postId, listRating.toString());
 
     try {
@@ -470,6 +471,7 @@ class PostsProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   // Future<void> newRatePostAPI(
   //   BuildContext context, {

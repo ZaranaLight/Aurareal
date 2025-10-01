@@ -170,7 +170,7 @@ class ProfileProvider extends ChangeNotifier {
 
     String? profileImagePath = selectedImage?.path;
 
-    // Basic image validation
+    /// Basic image validation
     if (profileImagePath != null) {
       final imageFile = File(profileImagePath);
       if (!await imageFile.exists()) {
@@ -192,7 +192,12 @@ class ProfileProvider extends ChangeNotifier {
       userId: userData!.id!,
       profileImagePath: profileImagePath,
     );
-
+    String fcmToken = PrefService.getString(PrefKeys.fcmToken);
+    await AuthApis.userUpdateProfile(
+      userId: userData?.id,
+      profileImage: selectedImage?.path,
+      fcmToken: fcmToken,
+    );
     createUserLoader = false;
 
     if (result != null && result.statusCode == 200) {
@@ -201,8 +206,9 @@ class ProfileProvider extends ChangeNotifier {
       if (context.mounted) {
         // Navigator.pop(context, true); // Signal success
       }
-      clearSelectedImage(); // Clear image after success
-      await getUserProfileAPI(); // Refresh profile data
+      notifyListeners();
+      // clearSelectedImage(); // Clear image after success
+      // await getUserProfileAPI(); // Refresh profile data
       return true;
     } else {
       print("Failed to create profile. Keeping selectedImage for retry.");

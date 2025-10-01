@@ -4,9 +4,9 @@ import 'package:aura_real/common/widgets/common_widget.dart';
 class LowerCaseTextFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     return TextEditingValue(
       text: newValue.text.toLowerCase(),
       selection: newValue.selection,
@@ -14,7 +14,6 @@ class LowerCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
-
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -90,13 +89,13 @@ class AppTextField extends StatelessWidget {
 
       // Convert all input to lowercase
       effectiveFormatters.add(
-        FilteringTextInputFormatter.allow(RegExp(r'.*')), // allow all characters
+        FilteringTextInputFormatter.allow(
+          RegExp(r'.*'),
+        ), // allow all characters
       );
 
       // Force lowercase
-      effectiveFormatters.add(
-        LowerCaseTextFormatter(),
-      );
+      effectiveFormatters.add(LowerCaseTextFormatter());
     }
 
     // if (textInputType == TextInputType.emailAddress) {
@@ -116,27 +115,30 @@ class AppTextField extends StatelessWidget {
         if (header != null)
           Padding(
             padding: EdgeInsets.only(bottom: 8.ph),
-            child: isMandatory
-                ? RichText(
-              text: TextSpan(
-                text: '* ',
-                style: TextStyle(color: Colors.red, fontSize: 14),
-                children: [
-                  TextSpan(
-                    text: header,
-                    style: styleW600S14.copyWith(
-                      color: headerColor ?? ColorRes.black2,
+            child:
+                isMandatory
+                    ? RichText(
+                      text: TextSpan(
+                        text: '* ',
+                        style: TextStyle(color: Colors.red, fontSize: 14),
+                        children: [
+                          TextSpan(
+                            text: header,
+                            style: styleW600S14.copyWith(
+                              color: headerColor ?? ColorRes.black2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : Text(
+                      header ?? "",
+                      style: styleW600S14.copyWith(
+                        color:
+                            headerColor ??
+                            ColorRes.black2.withValues(alpha: 0.6),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            )
-                : Text(
-              header ?? "",
-              style: styleW600S14.copyWith(
-                color: headerColor ?? ColorRes.black2.withValues(alpha: 0.6),
-              ),
-            ),
           ),
 
         Container(
@@ -149,7 +151,8 @@ class AppTextField extends StatelessWidget {
             controller: controller,
             onTapOutside: (e) => hideKeyboard(context: context),
             keyboardType: textInputType,
-            inputFormatters: effectiveFormatters, // Apply the formatters
+            inputFormatters: effectiveFormatters,
+            // Apply the formatters
             contextMenuBuilder: (context, editableTextState) {
               return const SizedBox.shrink();
             },
@@ -163,14 +166,19 @@ class AppTextField extends StatelessWidget {
             obscureText: obscureText,
             obscuringCharacter: "*",
             readOnly: readOnly,
-            textAlign: textAlign ??
-                (isArabic ? TextAlign.right : TextAlign.left),
+            expands: false,
+            scrollPadding: const EdgeInsets.all(8.0),
+            scrollController: ScrollController(),
+            scrollPhysics: const BouncingScrollPhysics(),
+
+            textAlign:
+                textAlign ?? (isArabic ? TextAlign.right : TextAlign.left),
             buildCounter: (
-                BuildContext context, {
-                  required int currentLength,
-                  required int? maxLength,
-                  required bool isFocused,
-                }) {
+              BuildContext context, {
+              required int currentLength,
+              required int? maxLength,
+              required bool isFocused,
+            }) {
               return const SizedBox();
             },
             decoration: InputDecoration(
@@ -179,21 +187,34 @@ class AppTextField extends StatelessWidget {
               isDense: isDense ?? true,
               filled: true,
               hintStyle: styleW400S14.copyWith(
-                color: (error ?? '').isNotEmpty
-                    ? ColorRes.red
-                    : ColorRes.black.withValues(alpha: 0.3),
+                color:
+                    (error ?? '').isNotEmpty
+                        ? ColorRes.red
+                        : ColorRes.black.withValues(alpha: 0.3),
               ),
-              contentPadding: customPadding ??
-                  EdgeInsets.symmetric(horizontal: 16.pw, vertical: 12),
-              border: customBorder ??
+              contentPadding:
+                  customPadding ??
+                  EdgeInsets.only(left: 16, top: 12, bottom: 12),
+              border:
+                  customBorder ??
                   inputBorder(borderRadius: borderRadius ?? 40.ph),
-              focusedBorder: (customBorder ?? inputBorder(borderRadius: borderRadius ?? 40.ph)).copyWith(
-                borderSide: BorderSide(color: ColorRes.primaryColor),
-              ),
-              disabledBorder: customBorder ?? inputBorder(borderRadius: borderRadius ?? 40.ph),
-              errorBorder: customBorder ?? inputBorder(borderRadius: borderRadius ?? 40.ph),
-              focusedErrorBorder: customBorder ?? inputBorder(borderRadius: borderRadius ?? 40.ph),
-              enabledBorder: customBorder ?? inputBorder(borderRadius: borderRadius ?? 40.ph),
+              focusedBorder: (customBorder ??
+                      inputBorder(borderRadius: borderRadius ?? 40.ph))
+                  .copyWith(
+                    borderSide: BorderSide(color: ColorRes.primaryColor),
+                  ),
+              disabledBorder:
+                  customBorder ??
+                  inputBorder(borderRadius: borderRadius ?? 40.ph),
+              errorBorder:
+                  customBorder ??
+                  inputBorder(borderRadius: borderRadius ?? 40.ph),
+              focusedErrorBorder:
+                  customBorder ??
+                  inputBorder(borderRadius: borderRadius ?? 40.ph),
+              enabledBorder:
+                  customBorder ??
+                  inputBorder(borderRadius: borderRadius ?? 40.ph),
               prefixIcon: prefixIcon,
               suffixIconConstraints: BoxConstraints(
                 maxWidth: maxWidth ?? 48,
@@ -222,9 +243,10 @@ class AppTextField extends StatelessWidget {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(borderRadius ?? 40.ph),
       borderSide: BorderSide(
-        color: (error ?? '').isNotEmpty
-            ? ColorRes.red
-            : ColorRes.lightGrey2.withValues(alpha: 0.2),
+        color:
+            (error ?? '').isNotEmpty
+                ? ColorRes.red
+                : ColorRes.lightGrey2.withValues(alpha: 0.2),
       ),
     );
   }

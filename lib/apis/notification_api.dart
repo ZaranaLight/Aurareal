@@ -36,7 +36,7 @@ class NotificationApis {
         // showSuccessToast(model.message ?? "Notifications fetched successfully");
         return model;
       } else {
-        showCatchToast(model.message ?? "Failed to fetch notifications", null);
+        // showCatchToast(model.message ?? "Failed to fetch notifications", null);
         return null;
       }
     } catch (exception, stack) {

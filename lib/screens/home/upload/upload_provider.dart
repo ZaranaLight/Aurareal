@@ -8,7 +8,7 @@ class UploadProvider extends ChangeNotifier {
   }
 
   Future<void> init() async {
-    await getPostByUserAPI(showLoader: true, resetData: true,);
+    await getPostByUserAPI(showLoader: true, resetData: true);
   }
 
   AppResponse2<PostModel>? paginationModel;
@@ -78,11 +78,12 @@ class UploadProvider extends ChangeNotifier {
           paginationModel = model.copyWith();
         } else {
           // Prevent duplicate posts
-          final existingIds = paginationModel?.list?.map((e) => e.id).toSet() ??
-              {};
-          final newItems = (model.list ?? [])
-              .where((e) => !existingIds.contains(e.id))
-              .toList();
+          final existingIds =
+              paginationModel?.list?.map((e) => e.id).toSet() ?? {};
+          final newItems =
+              (model.list ?? [])
+                  .where((e) => !existingIds.contains(e.id))
+                  .toList();
 
           paginationModel = paginationModel?.copyWith(
             list: [...(paginationModel?.list ?? []), ...newItems],
@@ -93,7 +94,7 @@ class UploadProvider extends ChangeNotifier {
         hasMoreData =
             (model.totalPages != null &&
                 (currentPage + 1) < model.totalPages!) ||
-                ((model.list?.length ?? 0) >= pageSize);
+            ((model.list?.length ?? 0) >= pageSize);
 
         currentPage++;
 
@@ -187,6 +188,8 @@ class UploadProvider extends ChangeNotifier {
     final result = await AuthApis.followUserProfile(
       followUserId: userData!.id!,
       userId: postUserId,
+      // followUserId: postUserId,
+      // userId: userData!.id!,
     );
 
     followLoader = false;
@@ -261,8 +264,7 @@ class UploadProvider extends ChangeNotifier {
           context,
           MaterialPageRoute(
             builder:
-                (_) =>
-                ChangeNotifierProvider(
+                (_) => ChangeNotifierProvider(
                   create: (_) {
                     final provider = MessageProvider();
                     provider.initializeChat(
@@ -299,7 +301,8 @@ class UploadProvider extends ChangeNotifier {
   }
 
   /// Updated Rating APIs with local updates
-  Future<void> updateRatePostAPI(BuildContext context, {
+  Future<void> updateRatePostAPI(
+    BuildContext context, {
     String? postId,
     String? rating,
   }) async {
@@ -307,7 +310,7 @@ class UploadProvider extends ChangeNotifier {
 
     // Store original rating for rollback if needed
     final originalPost = paginationModel?.list?.firstWhere(
-          (post) => post.id == postId,
+      (post) => post.id == postId,
       orElse: () => PostModel(),
     );
     final originalRating = originalPost?.postRating;
@@ -352,7 +355,7 @@ class UploadProvider extends ChangeNotifier {
       // Update the post in paginationModel list
       if (paginationModel?.list != null) {
         final postIndex = paginationModel!.list!.indexWhere(
-              (post) => post.id == postId,
+          (post) => post.id == postId,
         );
         if (postIndex != -1) {
           final currentPost = paginationModel!.list![postIndex];
@@ -393,7 +396,8 @@ class UploadProvider extends ChangeNotifier {
   }
 
   ///New Rate API - Add new rating
-  Future<void> newRatePostAPI(BuildContext context, {
+  Future<void> newRatePostAPI(
+    BuildContext context, {
     String? postId,
     String? rating,
   }) async {
@@ -402,7 +406,7 @@ class UploadProvider extends ChangeNotifier {
 
     // Store original rating for rollback if needed
     final originalPost = paginationModel?.list?.firstWhere(
-          (post) => post.id == postId,
+      (post) => post.id == postId,
       orElse: () => PostModel(),
     );
     final originalRating =
