@@ -255,7 +255,7 @@ class UploadScreen extends StatelessWidget {
                                     isArabic
                                         ? Constants.horizontalPadding
                                         : null,
-                                top: 70,
+                                top: 40,
                                 child: Container(
                                   width: 170,
                                   child: Column(
