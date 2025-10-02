@@ -2,6 +2,40 @@ import 'package:intl/intl.dart';
 import 'package:aura_real/aura_real.dart';
 import 'package:path/path.dart' as path;
 
+extension TimeAgoExt on String {
+  /// Convert API UTC string to "time ago" or date format
+  String toTimeAgoOrDate() {
+    try {
+      // Parse the UTC time from API
+      DateTime utcDate = DateTime.parse(this);
+
+      // Convert to local time (Indian Time if device is set)
+      DateTime localDate = utcDate.toLocal();
+
+      final now = DateTime.now();
+      final difference = now.difference(localDate);
+
+      if (difference.inSeconds < 60) {
+        return 'Just now';
+      } else if (difference.inMinutes < 60) {
+        return '${difference.inMinutes} ${difference.inMinutes == 1 ? 'minute' : 'minutes'} ago';
+      } else if (difference.inHours < 24) {
+        return '${difference.inHours} ${difference.inHours == 1 ? 'hour' : 'hours'} ago';
+      } else if (difference.inDays == 1) {
+        return 'Yesterday';
+      } else if (difference.inDays < 30) {
+        return '${difference.inDays} ${difference.inDays == 1 ? 'day' : 'days'} ago';
+      } else {
+        // Older than a month → show date
+        return DateFormat('dd-MM-yyyy').format(localDate);
+      }
+    } catch (e) {
+      print("Error parsing time: $e");
+      return this; // fallback
+    }
+  }
+}
+
 // Corrected extension for your specific rating system
 extension RatingExtension on double {
   static const double _perStarRaw = 0.2; // 1 star = 0.2 internal
@@ -119,6 +153,12 @@ extension ValidationExt on String {
   bool isEmailValid() {
     return RegExp(
       r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+\.[a-zA-Z]+$",
+    ).hasMatch(this);
+  }
+
+  bool isWebsiteValid() {
+    return RegExp(
+      r'^(https?:\/\/)?([\w\-]+\.)+[a-zA-Z]{2,}(\/\S*)?$',
     ).hasMatch(this);
   }
 

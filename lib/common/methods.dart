@@ -429,3 +429,16 @@ DateTime convertToIST(DateTime timestamp) {
   final utcTime = timestamp.toUtc();
   return utcTime.add(const Duration(hours: 5, minutes: 30));
 }
+
+
+// Get initials from full name
+String  getUserInitials(String name) {
+
+  if (name.isEmpty) return '';
+  final parts = name.trim().split(' ');
+  if (parts.length == 1) {
+    return parts[0][0].toUpperCase();
+  } else {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+}

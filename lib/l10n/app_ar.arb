@@ -118,6 +118,12 @@
   "rating": "التقييم",
   "privateChat": "دردشة خاصة",
   "setting": "الإعدادات",
+  "website": "الموقع الإلكتروني",
+  "websiteIsRequired": "اسم الموقع مطلوب",
+  "bioIsRequired": "السيرة الذاتية مطلوبة",
+  "bio": "السيرة الذاتية",
+  "invalidWebsite": "موقع غير صالح",
+  "noMoreItems": "لا توجد عناصر أخرى",
   "@cameraPermissionContent": {
     "description": "رسالة طلب إذن الكاميرا"
   }

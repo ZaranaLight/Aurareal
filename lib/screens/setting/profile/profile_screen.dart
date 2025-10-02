@@ -262,6 +262,53 @@ class ProfileScreen extends StatelessWidget {
                   ),
 
                   20.ph.spaceVertical,
+
+                  // Website Controller
+                  AppTextField(
+                    controller: provider.websiteController,
+                    error: provider.websiteError,
+                    hintText: context.l10n?.website ?? "",
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(18.0),
+                      child: SvgAsset(
+                        imagePath: AssetRes.globalIcon,
+                        width: 18,
+                        height: 18,
+                        color: ColorRes.primaryColor,
+                      ),
+                    ),
+                    // isMandatory: true,
+                    textInputType: TextInputType.text,
+                    fillColor: ColorRes.lightGrey2,
+                    borderRadius: 40.pw,
+                    onChanged: (value) {
+                      provider.onWebsiteChanged(value);
+                    },
+                  ),
+
+                  20.ph.spaceVertical,
+                  // Bio Controller
+                  AppTextField(
+                    controller: provider.bioController,
+                    // error: provider.bioError,
+                    hintText: context.l10n?.bio ?? "",
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(18.0),
+                      child: SvgAsset(
+                        imagePath: AssetRes.editIcon,
+                        width: 18,
+                        height: 18,
+                        color: ColorRes.primaryColor,
+                      ),
+                    ),
+                    // isMandatory: true,
+                    textInputType: TextInputType.text,
+                    fillColor: ColorRes.lightGrey2,
+                    borderRadius: 40.pw,
+                    onChanged: (value) {
+                      provider.onBioChanged(value);
+                    },
+                  ),
                 ],
               ),
             ),

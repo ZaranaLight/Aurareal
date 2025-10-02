@@ -116,5 +116,11 @@
   "rating": "Rating",
   "privateChat": "Private Chat",
   "setting": "Setting",
+  "website": "Website",
+  "websiteIsRequired": "Website name is require",
+  "bioIsRequired": "Bio is require",
+  "bio": "Bio",
+  "invalidWebsite": "Invalid website",
+  "noMoreItems": "No more items",
   "rateThisPost": "Rate this post"
 }

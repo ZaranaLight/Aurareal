@@ -236,10 +236,6 @@ class HomeScreen extends StatelessWidget {
                                         "Raw rating selected: ${rate.toDialogStar()}",
                                       ); // 0.2, 0.4, 0.6, etc.
 
-                                      // print(
-                                      //  "Raw rating selected: ${rate.toDialogStar()}",
-                                      // ); // 0.2, 0.4, 0.6, etc.
-
                                       double? updatedRaw;
 
                                       if (!provider
@@ -265,8 +261,6 @@ class HomeScreen extends StatelessWidget {
                                               rate.toDialogStar().toString(),
                                         );
                                       }
-
-                                      // 🔑 Return the actual raw rating from API back to PostCard
                                       return updatedRaw;
                                     },
 

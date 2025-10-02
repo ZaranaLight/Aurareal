@@ -62,7 +62,8 @@ Future<double?> showRatingDialog(
                     children: [
                       const SizedBox(height: 20),
                       StarRatingWidget(
-                        rating: 0, // Always unfilled initially
+                        rating: 0,
+                        // Always unfilled initially
                         size: 30.0,
                         activeColor: ColorRes.primaryColor,
                         inactiveColor: ColorRes.primaryColor.withValues(
@@ -77,7 +78,7 @@ Future<double?> showRatingDialog(
                       const SizedBox(height: 15),
                       Text(
                         selectedRating > 0
-                            ? 'Selected: ${selectedRating.toInt()} ${selectedRating.toInt() == 1 ? 'star' : 'stars'}'
+                            ? 'Selected: ${selectedRating.toStarCount()} stars'
                             : 'Tap stars to rate',
                         style:
                             selectedRating > 0

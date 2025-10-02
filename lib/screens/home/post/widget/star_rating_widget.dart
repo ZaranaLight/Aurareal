@@ -88,6 +88,7 @@ class _StarRatingWidgetState extends State<StarRatingWidget> {
               imagePath: starIcon,
               width: widget.size,
               height: widget.size,
+              color: widget.activeColor,
             ),
           ),
         );

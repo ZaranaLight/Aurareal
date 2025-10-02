@@ -35,8 +35,69 @@ class _RatingScreenContent extends StatefulWidget {
 }
 
 class _RatingScreenContentState extends State<_RatingScreenContent> {
-  var newRateVal;
+  // late FaceCameraController controller;
+  // late FaceCameraController _faceCameraController;
+  //
+  // @override
+  // void initState() {
+  //   _faceCameraController = FaceCameraController(
+  //     autoCapture: true,
+  //     defaultCameraLens: CameraLens.front,
+  //     onCapture: (File? image) {
+  //       print("image --->  ${image}");
+  //     },
+  //   );
+  //   super.initState();
+  // }
+  //
+  // var newRateVal;
+  //
+  // ///
+  //
+  // final FaceDetector _faceDetector = FaceDetector(
+  //   options: FaceDetectorOptions(
+  //     enableContours: true,
+  //     enableClassification: true,
+  //   ),
+  // );
+  //
+  // List<Face> detectedFaces = [];
+  //
 
+  @override
+  void dispose() {
+    // _faceCameraController.dispose();
+    // _faceDetector.close();
+    super.dispose();
+  }
+
+  ///
+  /// ML Kit Face Detection
+  /// Convert frame to InputImage for ML Kit
+  // void _processCameraFrame(
+  //     Uint8List bytes,
+  //     Size size,
+  //     InputImageRotation rotation,
+  //     InputImageFormat format,
+  //     ) async {
+  //   final inputImage = InputImage.fromBytes(
+  //     bytes: bytes,
+  //     metadata: InputImageMetadata(
+  //       size: size,
+  //       rotation: rotation,
+  //       format: format,
+  //       bytesPerRow: size.width.toInt() * 4, // approximate, adjust if needed
+  //     ),
+  //   );
+  //
+  //   final faces = await _faceDetector.processImage(inputImage);
+  //
+  //   if (mounted) {
+  //     setState(() {
+  //       detectedFaces = faces;
+  //     });
+  //   }
+  // }
   @override
   Widget build(BuildContext context) {
     final appProvider = Provider.of<AppProvider>(context, listen: true);
@@ -75,9 +136,10 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
       child: Stack(
         children: [
           // Background Image
-          // Positioned.fill(
-          //   child: SvgAsset(imagePath: AssetRes.ratingImg, fit: BoxFit.cover),
-          // ),
+          Positioned.fill(
+            child: SvgAsset(imagePath: AssetRes.ratingImg, fit: BoxFit.cover),
+          ),
+
           Positioned.fill(
             child:
                 provider.capturedImage != null
@@ -763,6 +825,8 @@ class _RatingScreenContentState extends State<_RatingScreenContent> {
                           final user = provider.selectedUser!;
 
                           print("user.isRated=== ${user.isRated}");
+
+                          print("selectedRating=== ${selectedRating}");
                           if (!user.isRated!) {
                             await provider.newProfileRateAPI(
                               context,

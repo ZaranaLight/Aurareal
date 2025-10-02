@@ -773,6 +773,42 @@ abstract class AppLocalizations {
   /// **'This user has received a very high rating!'**
   String get thisUserHasReceivedAVeryHighRating;
 
+  /// No description provided for @website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get website;
+
+  /// No description provided for @websiteIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Website name is require'**
+  String get websiteIsRequired;
+
+  /// No description provided for @bioIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio is require'**
+  String get bioIsRequired;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bio;
+
+  /// No description provided for @invalidWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid website'**
+  String get invalidWebsite;
+
+  /// No description provided for @noMoreItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No more items'**
+  String get noMoreItems;
+
   /// No description provided for @rateThisPost.
   ///
   /// In en, this message translates to:

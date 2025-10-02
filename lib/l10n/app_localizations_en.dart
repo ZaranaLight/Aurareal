@@ -348,5 +348,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisUserHasReceivedAVeryHighRating => 'This user has received a very high rating!';
 
   @override
+  String get website => 'Website';
+
+  @override
+  String get websiteIsRequired => 'Website name is require';
+
+  @override
+  String get bioIsRequired => 'Bio is require';
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get invalidWebsite => 'Invalid website';
+
+  @override
+  String get noMoreItems => 'No more items';
+
+  @override
   String get rateThisPost => 'Rate this post';
 }

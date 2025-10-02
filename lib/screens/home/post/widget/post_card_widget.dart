@@ -152,10 +152,23 @@ class _PostCardState extends State<PostCard> {
                   padding: const EdgeInsets.all(2),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(50),
-                    child: CachedImage(
-                      _getProfileImageUrl(),
-                      fit: BoxFit.cover,
-                    ),
+                    child:
+                        _getProfileImageUrl().isNotEmpty
+                            ? CachedImage(
+                              _getProfileImageUrl(),
+                              fit: BoxFit.cover,
+                            )
+                            : Container(
+                              color: ColorRes.white,
+                              // background for initials
+                              alignment: Alignment.center,
+                              child: Text(
+                                _getUserInitials(),
+                                style: styleW700S14.copyWith(
+                                  color: ColorRes.primaryColor,
+                                ),
+                              ),
+                            ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -200,8 +213,9 @@ class _PostCardState extends State<PostCard> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ⭐ Rating Section
+              /// ⭐ Rating Section
               Expanded(
                 child: InkWell(
                   onTap: () async {
@@ -255,7 +269,7 @@ class _PostCardState extends State<PostCard> {
                 ),
               ),
 
-              // 💬 Comment Section
+              /// 💬 Comment Section
               InkWell(
                 onTap: () async {
                   if (widget.loading == true) return;
@@ -371,5 +385,17 @@ class _PostCardState extends State<PostCard> {
     final userId = _localPost.userId;
     if (userId?.profile?.profileImage == null) return '';
     return EndPoints.domain + userId!.profile!.profileImage!.toBackslashPath();
+  }
+
+  // Get initials from full name
+  String _getUserInitials() {
+    final name = _localPost.userId?.fullName ?? '';
+    if (name.isEmpty) return '';
+    final parts = name.trim().split(' ');
+    if (parts.length == 1) {
+      return parts[0][0].toUpperCase();
+    } else {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
   }
 }

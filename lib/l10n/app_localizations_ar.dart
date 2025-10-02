@@ -348,5 +348,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get thisUserHasReceivedAVeryHighRating => 'حصل هذا المستخدم على تقييم مرتفع جدًا!';
 
   @override
+  String get website => 'الموقع الإلكتروني';
+
+  @override
+  String get websiteIsRequired => 'اسم الموقع مطلوب';
+
+  @override
+  String get bioIsRequired => 'السيرة الذاتية مطلوبة';
+
+  @override
+  String get bio => 'السيرة الذاتية';
+
+  @override
+  String get invalidWebsite => 'موقع غير صالح';
+
+  @override
+  String get noMoreItems => 'لا توجد عناصر أخرى';
+
+  @override
   String get rateThisPost => 'قيِّم هذا المنشور';
 }

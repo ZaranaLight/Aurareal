@@ -451,8 +451,11 @@ class RatingProvider extends ChangeNotifier {
     );
 
     if (response != null && response.isSuccess) {
-      users = response.list ?? [];
-      print("✅ Loaded ${users.length} users");
+      users =
+          (response.list ?? [])
+              .where((user) => user.id != userData!.id)
+              .toList();
+      print("✅ Loaded ${users.length} users (excluding logged-in user)");
       await _createMarkers();
     } else {
       print("❌ Failed to fetch users");
@@ -528,6 +531,25 @@ class RatingProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> updateUserRating({String? userId, String? newRating}) async {
+    final index = users.indexWhere((u) => u.id == userId);
+    if (index != -1) {
+      // Update locally
+      users[index] = users[index].copyWith(
+        profile: users[index].profile?.copyWith(
+          ratingsAvg: double.tryParse(newRating.toString()),
+        ),
+      );
+
+      // If selectedUser is same, update it too
+      if (selectedUser?.id == userId) {
+        selectedUser = users[index];
+      }
+
+      notifyListeners();
+    }
+  }
+
   ///New Profile Rating API
   Future<void> newProfileRateAPI(
     BuildContext context, {
@@ -545,6 +567,7 @@ class RatingProvider extends ChangeNotifier {
         newRating: rating.toString(),
       );
       if (!result) {
+        updateUserRating(userId: raterId, newRating: rating);
         // Revert changes if API failed - use original rating instead of 0.0
 
         // showCatchToast(result, null);

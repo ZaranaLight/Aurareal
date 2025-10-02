@@ -283,6 +283,9 @@ class AuthApis {
           "isOnline type: ${responseBody['profile']?['isOnline'].runtimeType}",
         ); // Add this line
 
+        if(responseBody['profile']['bio']!=null){
+
+        }
         if (responseBody['profile'] != null && responseBody != null) {
           return Profile.fromJson(responseBody['profile']);
         }
@@ -300,6 +303,8 @@ class AuthApis {
     String? email,
     String? phoneNumber,
     String? profileImage,
+    String? website,
+    String? bio,
     required String fcmToken,
   }) async {
     try {
@@ -312,6 +317,8 @@ class AuthApis {
           "phoneNumber": phoneNumber,
           "device_token": fcmToken,
           "profile_image": profileImage,
+          "website": website,
+          "bio": bio,
         },
       );
 

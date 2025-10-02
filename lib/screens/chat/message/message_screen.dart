@@ -205,10 +205,9 @@ class _MessageScreenState extends State<MessageScreen> {
                     child:
                         user.avatarUrl == null || user.avatarUrl!.isEmpty
                             ? Text(
-                              user.name?.substring(0, 1).toUpperCase() ?? "?",
-                              style: const TextStyle(
-                                fontSize: 18,
-                                color: Colors.white,
+                              getUserInitials(user.name ?? ""),
+                              style: styleW600S20.copyWith(
+                                color: ColorRes.primaryColor,
                               ),
                             )
                             : null,

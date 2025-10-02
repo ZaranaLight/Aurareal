@@ -4,6 +4,8 @@ class ProfileProvider extends ChangeNotifier {
   TextEditingController fullNameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController mobileController = TextEditingController();
+  TextEditingController websiteController = TextEditingController();
+  TextEditingController bioController = TextEditingController();
 
   bool loader = false;
   bool createUserLoader = false;
@@ -14,14 +16,20 @@ class ProfileProvider extends ChangeNotifier {
   String fullNameError = "";
   String emailError = "";
   String mobileError = "";
+  String websiteError = "";
+  String bioError = "";
 
   bool get isFormValid {
     return fullNameError.isEmpty &&
         emailError.isEmpty &&
         mobileError.isEmpty &&
+        bioError.isEmpty &&
+        websiteError.isEmpty &&
         fullNameController.text.trim().isNotEmpty &&
         emailController.text.trim().isNotEmpty &&
         mobileController.text.trim().isNotEmpty;
+    websiteController.text.trim().isNotEmpty &&
+        bioController.text.trim().isNotEmpty;
   }
 
   void onFullNameChanged(String value) {
@@ -35,6 +43,16 @@ class ProfileProvider extends ChangeNotifier {
   ///On Mobile Changed
   void onMobileChanged(String value) {
     validate();
+  }
+
+  ///On Website Changed
+  void onWebsiteChanged(String value) {
+    validate();
+  }
+
+  ///On Bio Changed
+  void onBioChanged(String value) {
+    // validate();
   }
 
   /// Handle image selection
@@ -83,6 +101,8 @@ class ProfileProvider extends ChangeNotifier {
     final fullName = fullNameController.text.trim();
     final email = emailController.text.trim();
     final mobile = mobileController.text.trim();
+    final website = websiteController.text.trim();
+    final bio = bioController.text.trim();
 
     // Full name validation
     if (fullName.isEmpty) {
@@ -123,8 +143,27 @@ class ProfileProvider extends ChangeNotifier {
       mobileError = "";
     }
 
+    // Website
+    if (website.isNotEmpty && !website.isWebsiteValid()) {
+      websiteError =
+          navigatorKey.currentState?.context.l10n?.invalidWebsite ??
+          "Enter a valid website";
+    } else {
+      websiteError = "";
+    }
+    //
+    // // Bio validation
+    // if (bio.isEmpty) {
+    //   bioError =
+    //       navigatorKey.currentState?.context.l10n?.bioIsRequired ??
+    //       "Bio name is required";
+    // } else {
+    //   bioError = "";
+    // }
+
     notifyListeners();
     return fullNameError.isEmpty && emailError.isEmpty && mobileError.isEmpty;
+    websiteError.isEmpty && bioError.isEmpty;
   }
 
   ProfileProvider() {
@@ -150,72 +189,85 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   /// Create User Profile API
+
   Future<bool> createUserProfileAPI(BuildContext context) async {
     if (userData == null || userData?.id == null) {
-      print("Cannot publish profile: User data or ID is null");
       showErrorMsg("User data is missing. Please log in again.");
       return false;
     }
 
-    if (!validate() || selectedImage == null) {
-      print("Cannot publish profile: Validation failed or no image selected");
-      showErrorMsg(
-        "Please fill all required fields and select a profile image.",
-      );
-      return false;
-    }
+    print(
+      "websiteController.text.trim()  ----- ${websiteController.text.trim()}",
+    );
+
 
     createUserLoader = true;
     notifyListeners();
 
     String? profileImagePath = selectedImage?.path;
 
-    /// Basic image validation
+    // Optional image validation
     if (profileImagePath != null) {
       final imageFile = File(profileImagePath);
       if (!await imageFile.exists()) {
-        print("Profile image file does not exist: $profileImagePath");
         showErrorMsg("Profile image file is invalid. Please select again.");
         createUserLoader = false;
         notifyListeners();
         return false;
       }
-    } else {
-      print("Profile image path is null");
-      showErrorMsg("Please select a profile image.");
-      createUserLoader = false;
-      notifyListeners();
-      return false;
     }
 
-    final result = await RatingProfileAPIS.createUserProfileAPI(
-      userId: userData!.id!,
-      profileImagePath: profileImagePath,
-    );
+    // Call backend API with multipart form (profile image optional)
     String fcmToken = PrefService.getString(PrefKeys.fcmToken);
-    await AuthApis.userUpdateProfile(
-      userId: userData?.id,
-      profileImage: selectedImage?.path,
-      fcmToken: fcmToken,
-    );
-    createUserLoader = false;
+    if (profileImagePath != null) {
+      final result = await RatingProfileAPIS.createUserProfileAPI(
+        userId: userData!.id!,
+        profileImagePath: profileImagePath ?? "",
+        website: websiteController.text.trim(),
+        bio: bioController.text.trim(),
+      );
 
-    if (result != null && result.statusCode == 200) {
-      // Assuming HTTP response
-      print("Profile created successfully");
-      if (context.mounted) {
-        // Navigator.pop(context, true); // Signal success
+      if (result != null && result.statusCode == 200) {
+        // Update user profile locally or via other API
+        await AuthApis.userUpdateProfile(
+          userId: userData?.id,
+          profileImage: profileImagePath,
+          fcmToken: fcmToken,
+        );
+        notifyListeners();
+        return true;
+      } else {
+        showErrorMsg("Failed to create profile. Please try again.");
+        notifyListeners();
+        return false;
       }
-      notifyListeners();
-      // clearSelectedImage(); // Clear image after success
-      // await getUserProfileAPI(); // Refresh profile data
-      return true;
     } else {
-      print("Failed to create profile. Keeping selectedImage for retry.");
-      showErrorMsg("Failed to create profile. Please try again.");
-      notifyListeners();
-      return false;
+      final result = await RatingProfileAPIS.createUserProfileAPI(
+        userId: userData!.id!,
+
+        website: websiteController.text.trim(),
+        bio: bioController.text.trim(),
+      );
+      if (result != null && result.statusCode == 200) {
+        // Update user profile locally or via other API
+        await AuthApis.userUpdateProfile(
+          userId: userData?.id,
+          bio: bioController.text.trim(),
+          website: websiteController.text.trim(),
+          fcmToken: fcmToken,
+        );
+        print("Profile created successfully");
+        notifyListeners();
+        return true;
+      } else {
+        print("Failed to create profile.");
+        showErrorMsg("Failed to create profile. Please try again.");
+        notifyListeners();
+        return false;
+      }
     }
+
+    createUserLoader = false;
   }
 
   ///Get User Profile API
@@ -223,7 +275,6 @@ class ProfileProvider extends ChangeNotifier {
     if (userData == null || userData?.id == null) return;
     loader = true;
     notifyListeners();
-    print("Get Profile ---- ${userData?.id}");
 
     try {
       final result = await AuthApis.getUserProfile(userId: userData!.id!);
@@ -233,7 +284,8 @@ class ProfileProvider extends ChangeNotifier {
         emailController.text = result.email ?? userData?.email ?? '';
         mobileController.text =
             result.phoneNumber ?? userData?.phoneNumber ?? '';
-        print("profileData: $profileData");
+        websiteController.text = profileData?.website ?? "";
+        bioController.text = profileData?.bio ?? "";
       }
     } catch (e) {
       print("❌ Error fetching profile: $e");
@@ -255,9 +307,7 @@ class ProfileProvider extends ChangeNotifier {
     }
 
     if (userData == null || userData?.id == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("User data not found")));
+      showErrorMsg("User Data not found!");
       return false;
     }
 
@@ -265,14 +315,14 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      print("Updating Profile ---- ${userData?.id}");
       String fcmToken = PrefService.getString(PrefKeys.fcmToken);
-      print("fcmToken: $fcmToken");
 
       bool updateSuccess = false;
 
       // If a new image is selected, create a new profile
-      if (selectedImage != null) {
+      if (selectedImage != null ||
+          bioController.text.isNotEmpty ||
+          websiteController.text.isNotEmpty) {
         final createSuccess = await createUserProfileAPI(context);
         if (!createSuccess) {
           return false; // Exit if profile creation fails
@@ -286,6 +336,8 @@ class ProfileProvider extends ChangeNotifier {
           phoneNumber: mobileController.text.trim(),
           userId: userData!.id!,
           profileImage: null,
+          website: websiteController.text,
+          bio: bioController.text,
           // No new image
           fcmToken: fcmToken,
         );

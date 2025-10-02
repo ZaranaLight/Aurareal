@@ -1,6 +1,7 @@
 import 'package:aura_real/aura_real.dart';
 import 'package:aura_real/screens/home/post/posts/image_preview_screen.dart';
 import 'package:aura_real/screens/home/post/posts/video_player_screen.dart';
+import 'package:aura_real/screens/home/post/widget/star_rate_2_widget.dart';
 
 class UploadScreen extends StatelessWidget {
   final String? userId; // Changed from PostModel? to String?
@@ -130,8 +131,11 @@ class UploadScreen extends StatelessWidget {
                                     /// Star rating and score
                                     Row(
                                       children: [
-                                        StarRatingWidget(
-                                          rating: 4,
+                                        StarRating(
+                                          rating:
+                                              provider.profileData?.ratingsAvg
+                                                  ?.toDialogStar() ??
+                                              0.0,
                                           size: 13,
                                           activeColor: ColorRes.yellowColor,
                                           inactiveColor: ColorRes.yellowColor,
@@ -188,44 +192,54 @@ class UploadScreen extends StatelessWidget {
                                             ],
                                           ),
                                           8.ph.spaceVertical,
-                                          Row(
-                                            children: [
-                                              SvgAsset(
-                                                imagePath: AssetRes.smsIcon,
-                                                width: 18,
-                                                height: 18,
-                                              ),
-                                              8.pw.spaceHorizontal,
-                                              Expanded(
-                                                child: Text(
-                                                  provider.profileData?.email ??
+                                          if (provider.profileData?.email !=
+                                              null)
+                                            Row(
+                                              children: [
+                                                SvgAsset(
+                                                  imagePath: AssetRes.smsIcon,
+                                                  width: 18,
+                                                  height: 18,
+                                                ),
+                                                8.pw.spaceHorizontal,
+                                                Expanded(
+                                                  child: Text(
+                                                    provider
+                                                            .profileData
+                                                            ?.email ??
+                                                        "-",
+                                                    style: styleW500S10
+                                                        .copyWith(
+                                                          color: ColorRes.white,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          8.ph.spaceVertical,
+                                          if (provider.profileData?.website !=
+                                              null)
+                                            Row(
+                                              children: [
+                                                SvgAsset(
+                                                  imagePath:
+                                                      AssetRes.globalIcon,
+                                                  width: 18,
+                                                  height: 18,
+                                                ),
+                                                8.pw.spaceHorizontal,
+                                                Text(
+                                                  provider
+                                                          .profileData
+                                                          ?.website ??
                                                       "-",
+                                                  maxLines: 1,
                                                   style: styleW500S10.copyWith(
                                                     color: ColorRes.white,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          8.ph.spaceVertical,
-                                          Row(
-                                            children: [
-                                              SvgAsset(
-                                                imagePath: AssetRes.globalIcon,
-                                                width: 18,
-                                                height: 18,
-                                              ),
-                                              8.pw.spaceHorizontal,
-                                              Text(
-                                                provider.profileData?.website ??
-                                                    "-",
-                                                maxLines: 1,
-                                                style: styleW500S10.copyWith(
-                                                  color: ColorRes.white,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                              ],
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -241,10 +255,13 @@ class UploadScreen extends StatelessWidget {
                                     isArabic
                                         ? Constants.horizontalPadding
                                         : null,
-                                top: 45,
+                                top: 70,
                                 child: Container(
                                   width: 170,
                                   child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Container(
                                         width: 98,
@@ -265,18 +282,29 @@ class UploadScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(
                                             50,
                                           ),
-                                          child: CachedImage(
-                                            provider
-                                                        .profileData
-                                                        ?.profileImage !=
-                                                    null
-                                                ? EndPoints.domain +
+                                          child:
+                                              provider
+                                                          .profileData
+                                                          ?.profileImage ==
+                                                      null
+                                                  ? SvgAsset(
+                                                    imagePath:
+                                                        AssetRes.profileIcon,
+                                                    color: ColorRes.white
+                                                        .withValues(alpha: 0.5),
+                                                  )
+                                                  : CachedImage(
                                                     provider
-                                                        .profileData!
-                                                        .profileImage!
-                                                        .toBackslashPath()
-                                                : "",
-                                          ),
+                                                                .profileData
+                                                                ?.profileImage !=
+                                                            null
+                                                        ? EndPoints.domain +
+                                                            provider
+                                                                .profileData!
+                                                                .profileImage!
+                                                                .toBackslashPath()
+                                                        : "",
+                                                  ),
                                         ),
                                       ),
                                       15.ph.spaceVertical,
@@ -284,6 +312,8 @@ class UploadScreen extends StatelessWidget {
                                         spacing: 8.pw,
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
                                           Column(
                                             children: [
@@ -298,7 +328,7 @@ class UploadScreen extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                isArabic ? "متابع" : "Follower",
+                                                context.l10n?.follower ?? "0",
                                                 style: styleW400S10.copyWith(
                                                   color: ColorRes.white,
                                                 ),
@@ -308,8 +338,9 @@ class UploadScreen extends StatelessWidget {
                                           Column(
                                             children: [
                                               Text(
-                                                provider.profileData?.ratingsAvg
-                                                        ?.toStringAsFixed(2)
+                                                provider
+                                                        .profileData
+                                                        ?.followingCount
                                                         .toString() ??
                                                     "",
                                                 style: styleW700S16.copyWith(
@@ -317,9 +348,7 @@ class UploadScreen extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                isArabic
-                                                    ? "نقاط التقييم"
-                                                    : "Rating Points",
+                                                context.l10n?.following ?? "0",
                                                 style: styleW400S10.copyWith(
                                                   color: ColorRes.white,
                                                 ),
@@ -337,7 +366,7 @@ class UploadScreen extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                isArabic ? "منشور" : "Post",
+                                                context.l10n?.post ?? "0",
                                                 style: styleW400S10.copyWith(
                                                   color: ColorRes.white,
                                                 ),
@@ -506,7 +535,7 @@ class UploadScreen extends StatelessWidget {
                                 padding: EdgeInsets.all(16),
                                 child: Center(
                                   child: Text(
-                                    'No more items',
+                                    context.l10n?.noMoreItems ?? "",
                                     style: styleW500S12.copyWith(
                                       color: ColorRes.grey,
                                     ),
@@ -546,7 +575,6 @@ class UploadScreen extends StatelessWidget {
                                           ),
                                     ),
                                   );
-                                  print("Image Screen");
                                 } else if (media?.type == 1) {
                                   // Video case
                                   final videoUrl =
@@ -565,18 +593,7 @@ class UploadScreen extends StatelessWidget {
                                             ),
                                       ),
                                     );
-                                    print("Video Screen");
-                                  } else {
-                                    // Show error for video with no URL
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Video URL not available',
-                                        ),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                  }
+                                  } else {}
                                 } else {
                                   // Unknown media type or null media
                                   Navigator.push(
@@ -593,9 +610,6 @@ class UploadScreen extends StatelessWidget {
                                   );
                                 }
                               } catch (e, stackTrace) {
-                                print('Error in navigation: $e');
-                                print('Stack trace: $stackTrace');
-
                                 // Navigate to empty screen on error
                                 Navigator.push(
                                   context,
@@ -611,27 +625,30 @@ class UploadScreen extends StatelessWidget {
                             },
                             onCommentSubmitted: (val) {},
                             onRatingSubmitted: (rate) async {
-                              return null;
+                              print(
+                                "Raw rating selected: ${rate.toDialogStar()}",
+                              ); //
+                              print(
+                                "isRated: ${provider.postByUserResponse[index].isRated}",
+                              ); //
+                              double? updatedRaw;
+                              if (!provider
+                                  .postByUserResponse[index]
+                                  .isRated!) {
+                                provider.newRatePostAPI(
+                                  context,
+                                  postId: provider.postByUserResponse[index].id,
+                                  rating: rate.toDialogStar().toString(),
+                                );
+                              } else {
+                                provider.updateRatePostAPI(
+                                  context,
+                                  postId: provider.postByUserResponse[index].id,
+                                  rating: rate.toDialogStar().toString(),
+                                );
+                              }
+                              return updatedRaw;
 
-                              // if (!provider
-                              //     .postByUserResponse[index]
-                              //     .isRated!) {
-                              //   provider.newRatePostAPI(
-                              //     context,
-                              //     postId: provider.postByUserResponse[index].id,
-                              //     rating: rate.toStarRating().toStringAsFixed(
-                              //       0,
-                              //     ),
-                              //   );
-                              // } else {
-                              //   provider.updateRatePostAPI(
-                              //     context,
-                              //     postId: provider.postByUserResponse[index].id,
-                              //     rating: rate.toStarRating().toStringAsFixed(
-                              //       0,
-                              //     ),
-                              //   );
-                              // }
                             },
                             post: provider.postByUserResponse[index],
                             onTap: () {},

@@ -81,6 +81,7 @@ class _CommentsWidgetState extends State<CommentsWidget> {
                 // User Profile Image
                 InkWell(
                   onTap: () {
+                    print("User name --- ${widget.post.userId?.fullName}");
                     context.navigator.pushNamed(
                       UploadScreen.routeName,
                       arguments: widget.post.userId?.id,
@@ -112,6 +113,10 @@ class _CommentsWidgetState extends State<CommentsWidget> {
                     children: [
                       InkWell(
                         onTap: () {
+                          print(
+                            "User name --- ${widget.post.userId?.fullName}",
+                          );
+
                           context.navigator.pushNamed(
                             UploadScreen.routeName,
                             arguments: widget.post.userId?.id,
@@ -174,12 +179,21 @@ class _CommentsWidgetState extends State<CommentsWidget> {
 
                       return CommentTile(
                         comment: comment,
-                        onTapProfileImg: () {
-                          context.navigator.pushNamed(
-                            UploadScreen.routeName,
-                            arguments: comment.userId?.id,
-                          );
+                        onTapProfileImg: (userId) {
+                          if (userId != null) {
+                            debugPrint("Opening profile for userId: $userId");
+                            context.navigator.pushNamed(
+                              UploadScreen.routeName,
+                              arguments: userId,
+                            );
+                          }
                         },
+                        // onTapProfileImg: () {
+                        //   context.navigator.pushNamed(
+                        //     UploadScreen.routeName,
+                        //     arguments: comment.userId?.id,
+                        //   );
+                        // },
                         onReply: (c) {
                           setState(() {
                             _replyToComment = c;
@@ -299,7 +313,7 @@ class CommentTile extends StatelessWidget {
   final Function(CommentModel) onReply;
   final int depth;
   final bool hasReplied; // New parameter to check if a reply exists
-  final VoidCallback onTapProfileImg;
+  final Function(String?) onTapProfileImg;
 
   const CommentTile({
     super.key,
@@ -322,15 +336,19 @@ class CommentTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Avatar
-          // CircleAvatar(
-          //   radius: 16,
-          //   backgroundColor:
-          //       comment.userId != null ? ColorRes.primaryColor : Colors.grey,
-          //   child: const Icon(Icons.person, color: Colors.white, size: 16),
-          // ),
           InkWell(
-            onTap: onTapProfileImg,
+            onTap: () {
+              final imgUrl =
+                  "${EndPoints.domain}${comment.userId?.profile?.profileImage?.toBackslashPath() ?? ''}";
+              debugPrint(
+                depth == 0
+                    ? "👤 Parent comment avatar tapped: $imgUrl"
+                    : "↪️ Reply avatar tapped: $imgUrl",
+              );
+              onTapProfileImg(
+                comment.userId!.id,
+              ); // Pass the tapped comment's userId
+            },
             child: Container(
               width: 45.pw,
               height: 45.ph,
@@ -351,7 +369,11 @@ class CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     InkWell(
-                      onTap: onTapProfileImg,
+                      onTap: () {
+                        final userId = comment.userId?.id;
+                        debugPrint("Tapped name userId: $userId");
+                        onTapProfileImg(userId); // Pass tapped comment's userId
+                      },
                       child: Text(
                         comment.userId?.fullName ?? "Unknown",
                         style: styleW600S14,

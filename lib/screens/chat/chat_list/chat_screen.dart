@@ -141,7 +141,8 @@ class _ChatScreenState extends State<ChatScreen> {
         (otherParticipant?.profile?.profileImage != null &&
                 otherParticipant!.profile!.profileImage!.isNotEmpty)
             ? "${EndPoints.domain}${otherParticipant.profile!.profileImage}"
-            : "https://via.placeholder.com/150";
+            : "";
+
 
     // Fix unread count for current user
     final unreadCount = chatRoom.unreadCount?[userData!.id!] ?? 0;
@@ -194,17 +195,28 @@ class _ChatScreenState extends State<ChatScreen> {
                   width: 70.pw,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24.pw),
-                    border: Border.all(
-                      color:
-                          avatarUrl.isEmpty
-                              ? ColorRes.white
-                              : ColorRes.primaryColor,
-                      width: 2,
-                    ),
+                    border: Border.all(color: ColorRes.primaryColor, width: 2),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24.pw),
-                    child: CachedImage(avatarUrl),
+                    child:
+                        otherParticipant?.profile?.profileImage != null
+                            ? CachedImage(
+                              _getProfileImageUrl(
+                                otherParticipant?.profile?.profileImage ?? "",
+                              ),
+                              borderRadius: 24,
+                            )
+                            : Container(
+                              alignment: Alignment.center,
+                              child: Text(
+                                _getUserInitials(
+                                  otherParticipant?.fullName ?? "",
+                                ),
+                                style: styleW700S18.copyWith(
+                                  color: ColorRes.primaryColor,
+                                ),
+                              ),
+                            ),
                   ),
                 ),
                 // Show green circle only if other user is online
@@ -285,6 +297,21 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ),
     );
+  }
+
+  String _getProfileImageUrl(String profileImage) {
+    return EndPoints.domain + profileImage.toBackslashPath();
+  }
+
+  // Get initials from full name
+  String _getUserInitials(String name) {
+    if (name.isEmpty) return '';
+    final parts = name.trim().split(' ');
+    if (parts.length == 1) {
+      return parts[0][0].toUpperCase();
+    } else {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
   }
 
   Widget _buildEmptyState(BuildContext context) {

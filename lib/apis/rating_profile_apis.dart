@@ -12,7 +12,7 @@ class RatingProfileAPIS {
     String? gender,
     String? website,
     String? phoneNumber,
-    required String profileImagePath,
+    String? profileImagePath,
   }) async {
     try {
       var request = http.MultipartRequest(
@@ -57,7 +57,7 @@ class RatingProfileAPIS {
       }
 
       // Attach profile image
-      if (profileImagePath.isNotEmpty) {
+      if (profileImagePath!=null && profileImagePath.isNotEmpty) {
         File imageFile = File(profileImagePath);
         if (await imageFile.exists()) {
           final multipartFile = await http.MultipartFile.fromPath(
@@ -73,9 +73,6 @@ class RatingProfileAPIS {
           );
           return null;
         }
-      } else {
-        debugPrint('------> Profile Image path is empty or invalid');
-        return null;
       }
 
       debugPrint(
