@@ -409,11 +409,11 @@ class UploadProvider extends ChangeNotifier {
       (post) => post.id == postId,
       orElse: () => PostModel(),
     );
-    final originalRating =
-        originalPost?.postRating ?? 0.0; // Store original rating
+    // final originalRating =
+    //     originalPost?.postRating ?? 0.0; // Store original rating
 
     // Update UI immediately for better UX
-    _updatePostRatingLocally(postId, rating);
+    // _updatePostRatingLocally(postId, rating);
 
     try {
       rateLoader = true;
@@ -427,12 +427,12 @@ class UploadProvider extends ChangeNotifier {
       print("Result == ${result}");
       if (!result) {
         // Revert changes if API failed - use original rating instead of 0.0
-        _updatePostRatingLocally(postId, originalRating.toString());
+        // _updatePostRatingLocally(postId, originalRating.toString());
         // showCatchToast(result, null);
       }
     } catch (e) {
       // Revert changes on error - use original rating instead of 0.0
-      _updatePostRatingLocally(postId, originalRating.toString());
+      // _updatePostRatingLocally(postId, originalRating.toString());
       showCatchToast("Error adding rating: ${e.toString()}", null);
     } finally {
       rateLoader = false;

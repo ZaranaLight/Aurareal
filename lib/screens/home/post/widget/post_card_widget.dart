@@ -247,9 +247,10 @@ class _PostCardState extends State<PostCard> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            _apiRawRating > 0
-                                ? _apiRawRating.toStringAsFixed(1)
-                                : "0.0",
+                            _apiRawRating.toString(),
+                            // _apiRawRating > 0
+                            //     ? _apiRawRating.toStringAsFixed(1)
+                            //     : "0.0",
                             style: styleW700S16,
                           ),
                         ],

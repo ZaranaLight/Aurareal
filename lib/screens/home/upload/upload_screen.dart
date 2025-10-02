@@ -648,7 +648,6 @@ class UploadScreen extends StatelessWidget {
                                 );
                               }
                               return updatedRaw;
-
                             },
                             post: provider.postByUserResponse[index],
                             onTap: () {},

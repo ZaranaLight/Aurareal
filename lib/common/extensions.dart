@@ -81,7 +81,6 @@ extension RatingExtension on double {
   }
 }
 
-
 // extension RatingExtension on double {
 //   /// Convert any rating format to star count for display
 //   double toStarRating() {
