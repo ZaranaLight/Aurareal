@@ -157,10 +157,10 @@ class PostAPI {
   static Future<AppResponse2<PostModel>?> getPostByUserAPI({
     int page = 1,
     int pageSize = 20,
-    required String userId,
+    // required String userId,
   }) async {
     String token = PrefService.getString(PrefKeys.token);
-    print("userId======== $userId");
+    // print("userId======== $userId");
     print("userId======== $page");
 
     try {
@@ -173,7 +173,7 @@ class PostAPI {
 
       // ✅ Build all query params correctly
       final queryParams = {
-        "userId": userId,
+        // "userId": userId,
         "currentUserId": userData?.id,
         "page": page,
         "page_size": pageSize,

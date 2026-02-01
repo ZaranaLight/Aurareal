@@ -40,15 +40,16 @@ class _MessageScreenState extends State<MessageScreen> {
     if (!mounted) return;
 
     _messageProvider = Provider.of<MessageProvider>(
-      navigatorKey.currentContext!,
+      navigatorKey.currentState!.context,
+      // <-- use the current widget context here
       listen: false,
     );
 
     if (widget.chatUser.id == null || widget.chatUser.id!.isEmpty) {
       ScaffoldMessenger.of(
-        navigatorKey.currentContext!,
+        navigatorKey.currentState!.context,
       ).showSnackBar(const SnackBar(content: Text("Error: Invalid chat user")));
-      Navigator.of(navigatorKey.currentContext!).pop();
+      Navigator.of(navigatorKey.currentState!.context).pop();
       return;
     }
 
@@ -58,10 +59,35 @@ class _MessageScreenState extends State<MessageScreen> {
     );
 
     _messageProvider?.markAllAsRead();
-
-    // Multiple attempts to ensure scrolling works
     _scrollToBottomWithDelay();
   }
+
+  // Future<void> _initializeChat() async {
+  //   if (!mounted) return;
+  //
+  //   _messageProvider = Provider.of<MessageProvider>(
+  //     navigatorKey.currentContext!,
+  //     listen: false,
+  //   );
+  //
+  //   if (widget.chatUser.id == null || widget.chatUser.id!.isEmpty) {
+  //     ScaffoldMessenger.of(
+  //       navigatorKey.currentContext!,
+  //     ).showSnackBar(const SnackBar(content: Text("Error: Invalid chat user")));
+  //     Navigator.of(navigatorKey.currentContext!).pop();
+  //     return;
+  //   }
+  //
+  //   await _messageProvider?.initializeChat(
+  //     user: widget.chatUser,
+  //     roomId: widget.chatUser.id!,
+  //   );
+  //
+  //   _messageProvider?.markAllAsRead();
+  //
+  //   // Multiple attempts to ensure scrolling works
+  //   _scrollToBottomWithDelay();
+  // }
 
   void _scrollToBottomWithDelay() {
     // Try immediately
@@ -189,7 +215,7 @@ class _MessageScreenState extends State<MessageScreen> {
       title: Consumer<MessageProvider>(
         builder: (context, messageProvider, child) {
           final user = messageProvider.currentUser ?? widget.chatUser;
-          print("user.avatarUrl=== ${user.avatarUrl}");
+          print("user.isOnline=== ${user.isOnline}");
 
           return Row(
             children: [

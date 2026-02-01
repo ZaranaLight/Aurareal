@@ -23,4 +23,4 @@ samples, guidance on mobile development, and a full API reference.
 flutter config --explicit-package-dependencies
 
 https://we.tl/t-rm9gXIeZRHZ
-#bns - https://we.tl/t-4qvxqi5dzuZ
+#bns - https://we.tl/t-A1gkf7G6mJ

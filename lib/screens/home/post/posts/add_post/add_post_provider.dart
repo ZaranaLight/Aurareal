@@ -142,6 +142,7 @@ class AddPostProvider extends ChangeNotifier {
     if (result != null) {
       print("Post created successfully");
       if (context.mounted) {
+        showCustomToast("Post created successfully");
         Navigator.pop(context, true); // Signal success
       }
       _resetForm();
